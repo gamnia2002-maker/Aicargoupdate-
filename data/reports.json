@@ -1,5 +1,41 @@
 [
   {
+    "sort": "2026-11-24",
+    "date": "2026-11-24",
+    "kind": "產業報告",
+    "scope": "美國",
+    "title": "Verisk CargoNet 感恩節貨物竊盜分析：詐騙應徵司機與資料中心運算硬體成主要目標",
+    "value": "2021 至 2025 年感恩節期間 252 件、估計貨值約 2,390 萬美元",
+    "summary": "2021 至 2025 年感恩節期間，美國共 252 件貨物竊盜，估計貨值約 2,390 萬美元。2025 年 58 件，低於 2024 年高峰 79 件，但為 2021 年 29 件的兩倍。感恩節前的週二、週三與節後週一占 62%。加州、伊利諾州、德州占 56%。2026 年警示指出，犯罪者假扮司機與調度人員應徵承運人在社群媒體的職缺，取得公司電子郵件與電話系統後，以承運人名義競標並竊取貨物。竊賊持續偏好整車金屬與資料中心運算硬體，包括整機櫃、運算平台、網路與資安設備、光纖收發器、CPU、GPU 與記憶體。截至 2026 年 9 月，被竊貨物平均紀錄價值 448,456 美元，較 2025 年同期增加 72%。建議 11 月 24 日至 11 月 30 日加強驗證。",
+    "site": "Verisk",
+    "url": "https://www.verisk.com/company/newsroom/thanksgiving-cargo-theft-doubles-from-2021-as-verisk-cargonet-warns-of-fraudulent-hires-and-data-center-hardware-being-targeted/",
+    "en": {
+      "date": "Nov 24, 2026",
+      "scope": "United States",
+      "title": "Verisk CargoNet Thanksgiving cargo theft analysis: fraudulent driver applications and data center computing hardware as the main targets",
+      "value": "252 incidents during Thanksgiving periods from 2021 to 2025, estimated cargo value about US$23.9 million",
+      "summary": "During Thanksgiving periods from 2021 to 2025, the United States recorded 252 cargo thefts, with an estimated cargo value of about US$23.9 million. There were 58 incidents in 2025, below the 2024 peak of 79, but twice the 29 incidents in 2021. The Tuesday and Wednesday before Thanksgiving and the Monday after accounted for 62%. California, Illinois and Texas accounted for 56%. The 2026 warning says criminals pose as drivers and dispatchers to apply for carriers' job openings on social media, and after obtaining access to company email and phone systems, bid for loads and steal cargo in the carrier's name. Thieves continue to prefer full truckloads of metal and data center computing hardware, including full racks, computing platforms, network and security equipment, optical transceivers, CPUs, GPUs and memory. Through September 2026, the average recorded value of stolen cargo was US$448,456, up 72% from the same period in 2025. Stronger verification is recommended from Nov 24 to Nov 30."
+    }
+  },
+  {
+    "sort": "2026-11-23",
+    "date": "2026-11-23",
+    "kind": "媒體調查",
+    "scope": "美國",
+    "title": "FreightWaves 專訪 Overhaul：AI 硬體竊盜風險在通往資料中心的運輸路段",
+    "value": "單一棧板 Blackwell 晶片 1,700 萬至 2,000 萬美元，整車可達 1 億美元（受訪者估計）",
+    "summary": "Overhaul 執行副總裁 David Warrick 表示，風險不在資料中心本身，而在通往資料中心的運輸與交接環節。已見單一棧板 Blackwell 晶片價值 1,700 萬至 2,000 萬美元，整車可達 1 億美元（受訪者估計）。風險範圍延伸到發電機、變壓器、匯流排、高低壓開關設備。手法包括犯罪集團收購合法貨運公司經營後在貨源媒合平台取得貨載、二次轉包後以假文件提貨失聯、車輛重新噴漆並更換 DOT 號碼與車牌、使用訊號干擾器。部分貨主改用廂型車分批運送，反而形成單車高價值曝險。AI 基礎建設採及時交付，零件遺失難以替代，可能延誤已簽約的運算容量交付，且許多大型竊案未公開。",
+    "site": "FreightWaves",
+    "url": "https://www.freightwaves.com/news/cargo-thieves-are-chasing-ai-hardware-down-the-dirt-road-to-the-data-center",
+    "en": {
+      "date": "Nov 23, 2026",
+      "scope": "United States",
+      "title": "FreightWaves interview with Overhaul: AI hardware theft risk on the transport route to the data center",
+      "value": "A single pallet of Blackwell chips at US$17 million to US$20 million, and a full truckload up to US$100 million (interviewee estimate)",
+      "summary": "David Warrick, executive vice president of Overhaul, says the risk is not at the data center itself, but in transport and handoff on the way to the data center. Single pallets of Blackwell chips have been seen at US$17 million to US$20 million, and a full truckload can reach US$100 million (interviewee estimate). The exposure extends to generators, transformers, busbars, and high and low voltage switchgear. Methods include criminal groups buying legitimate trucking companies and then taking loads on freight matching platforms after operating them, picking up freight with fake documents after a second subcontract and then disappearing, repainting vehicles and changing DOT numbers and license plates, and using signal jammers. Some cargo owners have switched to shipping in batches by box truck, which instead creates high value exposure on a single vehicle. AI infrastructure is delivered on a just in time basis, lost parts are hard to replace, delivery of already contracted computing capacity can be delayed, and many large thefts have not been made public."
+    }
+  },
+  {
     "sort": "2026-11-11",
     "date": "2026-11-11",
     "kind": "產業報告",
