@@ -532,6 +532,35 @@
     }
   },
   {
+    "sort": "2026-03-15",
+    "date": "2026-03～04（報導未載明確切日期）",
+    "month": "",
+    "area": "臺灣",
+    "place": "臺灣臺北市內湖區（緯創資通營業所）",
+    "cargo": "SK 海力士記憶體 80 條",
+    "type": "倉儲竊盜",
+    "value": "約新臺幣百萬元（媒體估計值）",
+    "summary": "緯創資通臺北市內湖區營業所盤點時發現 SK 海力士記憶體短缺；32 歲許姓工程師（任職約五、六年，負責產品組裝與測試）於 2026 年 3 月至 4 月間利用職務之便，取走其他部門持有的 80 條 SK 海力士記憶體，以低於市價一半在網路平台轉賣，總值約新臺幣百萬元（媒體估計值）。公司比對序號與網路交易後報警；警方 5 月起拘提收購轉售贓物者，6 月中旬拘提許男，依竊盜、贓物罪嫌移送地檢署，失竊記憶體下落仍待追查。",
+    "site": "三立新聞網（引述 CTWANT、自由時報）",
+    "url": "https://www.setn.com/news/1943291",
+    "en": {
+      "date": "Mar to Apr 2026 (exact date not stated in the report)",
+      "area": "Taiwan",
+      "place": "Neihu District, Taipei, Taiwan (Wistron office)",
+      "cargo": "80 SK hynix memory modules",
+      "type": "Warehouse theft",
+      "value": "About NT$1 million (media estimate)",
+      "summary": "An inventory at the Wistron office in Neihu District, Taipei found a shortage of SK hynix memory. An engineer surnamed Hsu, age 32, employed for about five to six years and responsible for product assembly and testing, used his position from March to April 2026 to take 80 SK hynix memory modules held by other departments and resell them on an online platform at less than half the market price, for a total of about NT$1 million (media estimate). After comparing serial numbers with online transactions, the company reported the case to the police. From May, police detained people who bought and resold the stolen goods, and in the middle of June they detained Hsu. He was referred to the district prosecutors' office on suspicion of theft and receiving stolen property. The whereabouts of the stolen memory modules are still being traced."
+    },
+    "geo": {
+      "mapped": false,
+      "states": [],
+      "origin": null,
+      "dest": null,
+      "note": "地點在臺灣，非美國，不上地圖"
+    }
+  },
+  {
     "sort": "2026-02-15",
     "date": "2026-02",
     "month": "2026-02",
