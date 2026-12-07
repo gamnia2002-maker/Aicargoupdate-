@@ -1,5 +1,41 @@
 [
   {
+    "sort": "2026-11-28",
+    "date": "2026-11-28",
+    "kind": "媒體調查",
+    "scope": "美國加州",
+    "title": "California Post 報導：加州 AI 伺服器貨物竊盜升溫，CargoNet 估 2026 年全州貨物竊盜損失逾 3.56 億美元",
+    "value": "2026 年加州貨物竊盜損失預估逾 3.56 億美元（2025 年為 2.77 億美元，媒體估計值）",
+    "summary": "Verisk CargoNet 營運副總裁 Keith Lewis 表示，AI 伺服器體積小、價值高，加州 2026 年貨物竊盜損失預估將突破 3.56 億美元，高於 2025 年的 2.77 億美元（媒體估計值）。一整車 AI 伺服器價值可能超過 2,000 萬美元。竊賊越來越常假冒卡車司機，到南加州倉庫以看似正常的流程提貨後失聯；犯罪集團會先研究公開的貨運調度紀錄鎖定目標，再以假貨運公司甚至真實公司名義提貨。被竊設備被運到秘密地點重新包裝後交給預先安排的海外買家，常見目的地為中國及其他亞洲國家，Lewis 表示已追蹤到 40 個國家。報導並以北加州失蹤、價值 1,140 萬美元的 Nvidia 硬體貨載為例（本站已收錄該事故）。",
+    "site": "New York Post（California Post）",
+    "url": "https://nypost.com/2026/11/28/us-news/thieves-target-california-ai-shipments-to-resell-in-china-amid-tech-bans/",
+    "en": {
+      "date": "Nov 28, 2026",
+      "scope": "California, United States",
+      "title": "California Post: AI server cargo theft rises in California, with CargoNet projecting statewide cargo theft losses above US$356 million in 2026",
+      "value": "California cargo theft losses projected above US$356 million in 2026 (US$277 million in 2025, media estimates)",
+      "summary": "Keith Lewis, vice president of operations at Verisk CargoNet, said AI servers are small and highly valuable, and projected California cargo theft losses to exceed US$356 million in 2026, up from US$277 million in 2025 (media estimates). A single truckload of AI servers may be worth more than US$20 million. Thieves increasingly pose as truck drivers and collect AI servers from Southern California warehouses through seemingly legitimate pickups before disappearing; criminal groups research public cargo dispatch records to identify targets and then use fake or even real carriers to collect the freight. Stolen equipment is taken to a hidden location, repacked and sent to predetermined overseas buyers, often in China and other Asian countries, and Lewis said he has tracked it to 40 countries. The report cites the missing US$11.4 million Nvidia hardware load in Northern California as an example (already listed on this site)."
+    }
+  },
+  {
+    "sort": "2026-11-16",
+    "date": "2026-11-16",
+    "kind": "產業報告",
+    "scope": "美國",
+    "title": "Overhaul 美國 2026 第三季貨物竊盜報告：卡車休息站竊案占比近三倍，電子產品居失竊品項之首",
+    "value": "629 件（平均每日 6.8 件），年減 8%",
+    "summary": "Overhaul 統計 2026 年第三季美國貨物竊盜 629 件，平均每日 6.8 件，較去年同期減少 8%，但 Overhaul 仍將假期前的威脅評為高。卡車休息站與加油站的件數占比由 7.3% 升至 20.7%，成為僅次於倉庫與物流中心的第二大目標地點。中午至下午 6 點成為風險最高時段（32%），週五占 20.5%，超越週二成為風險最高的一天。電子產品占失竊件數 23.3%，較 2025 年第三季增加 7.3 個百分點，報告指出這與 AI 晶片、運算元件及資料中心設備成為成長最快的竊盜目標之一相符。達拉斯沃斯堡地區占全美竊案近五分之一、德州竊案 80.4%，南達拉斯 I-20 沿線即占全美卡車休息站與加油站竊案 82.1%。",
+    "site": "PR Newswire（Overhaul）",
+    "url": "https://www.prnewswire.com/news-releases/cargo-thefts-at-us-truck-stops-nearly-tripled-in-q3-overhaul-report-finds-302939261.html",
+    "en": {
+      "date": "Nov 16, 2026",
+      "scope": "United States",
+      "title": "Overhaul U.S. Q3 2026 cargo theft report: truck stop share of thefts nearly triples, electronics the most stolen commodity",
+      "value": "629 incidents (6.8 per day on average), down 8% year over year",
+      "summary": "Overhaul recorded 629 U.S. cargo theft incidents in Q3 2026, an average of 6.8 per day and 8% fewer than a year earlier, but Overhaul still rates the pre holiday threat environment as high. Truck stops and fuel stations rose from 7.3% to 20.7% of incidents, becoming the second most targeted location after warehouses and distribution centers. Noon to 6 p.m. became the highest risk window (32%), and Friday overtook Tuesday as the riskiest day with 20.5% of incidents. Electronics accounted for 23.3% of thefts, up 7.3 points from Q3 2025, which the report says is consistent with AI chips, computing components and data center equipment becoming one of the fastest growing targets. Dallas Fort Worth accounted for nearly one in five U.S. cargo thefts and 80.4% of Texas thefts, and the I-20 corridor in southern Dallas alone accounted for 82.1% of all U.S. truck stop and fuel station thefts."
+    }
+  },
+  {
     "sort": "2026-11-24",
     "date": "2026-11-24",
     "kind": "產業報告",
