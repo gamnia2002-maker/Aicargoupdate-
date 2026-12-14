@@ -1,5 +1,72 @@
 [
   {
+    "sort": "2026-12-01",
+    "date": "2026-12-01",
+    "month": "2026-12",
+    "area": "美國",
+    "place": "加州 San Jose → 加州 Los Angeles（Sun Valley），原定運往俄亥俄州",
+    "cargo": "電腦零組件",
+    "type": "追回查獲",
+    "value": "約 100 萬美元（媒體估計值）",
+    "summary": "46 歲、來自佛州 Orlando 的司機 Shahid Mahmood 於 12 月 1 日在加州 San Jose 提領一批原定送往俄亥俄州的貨物，卻改開往洛杉磯。貨物定位到 Sun Valley 一處地址，人與曳引車、拖車被攔下。洛杉磯警局商業犯罪組自拖車起出約 100 萬美元電腦零組件（媒體估計值），並查獲失竊車牌與貨運公司標誌牌。依 grand theft cargo 嫌疑逮捕。警方調查是否與其他貨物竊盜案有關。BNSF、Union Pacific 等鐵路警察、洛杉磯港警、機場警察、地檢署與 HSI 協同。",
+    "site": "NBC Los Angeles",
+    "url": "https://www.nbclosangeles.com/news/local/cargo-theft-arrest-computer-parts-sun-valley/3982130/",
+    "en": {
+      "date": "Dec 1, 2026",
+      "area": "United States",
+      "place": "San Jose, California to Los Angeles, California (Sun Valley), originally bound for Ohio",
+      "cargo": "Computer components",
+      "type": "Recovery or seizure",
+      "value": "About US$1 million (media estimate)",
+      "summary": "On Dec 1, 2026, Shahid Mahmood, a 46-year-old driver from Orlando, Florida, picked up a shipment in San Jose, California that was destined for Ohio, but instead drove toward Los Angeles. The shipment was located at an address in Sun Valley, where the driver, the tractor and the trailer were stopped. The LAPD Commercial Crimes Division recovered about US$1 million in computer components (media estimate) from the trailer, along with stolen license plates and trucking company placards. He was arrested on suspicion of grand theft cargo. Police are investigating whether the case is connected to other cargo thefts. The arrest was made in collaboration with railroad police including the BNSF Police Department and the Union Pacific Police Department, the Los Angeles Port Police, airport police, the district attorney's office and Homeland Security Investigations (HSI)."
+    },
+    "geo": {
+      "mapped": true,
+      "states": [
+        "CA",
+        "OH"
+      ],
+      "origin": {
+        "state": "CA",
+        "city": "San Jose"
+      },
+      "dest": {
+        "state": "CA",
+        "city": "Los Angeles"
+      },
+      "note": "實際改道至洛杉磯，原目的地俄亥俄州未寫城市"
+    }
+  },
+  {
+    "sort": "2026-07-15",
+    "date": "2026 夏季（日期未公開）",
+    "month": "",
+    "area": "荷蘭",
+    "place": "荷蘭 史基浦機場（自美國空運進口）",
+    "cargo": "電腦晶片",
+    "type": "運輸竊盜",
+    "value": "逾 1,500 萬歐元（媒體估計值）",
+    "summary": "2026 年夏天，一批自美國經阿姆斯特丹史基浦機場（Schiphol）運抵的電腦晶片在卡車上遭竊，價值逾 1,500 萬歐元（媒體估計值），據信是荷蘭史上最大的卡車貨物竊案。皇家荷蘭憲兵（Royal Netherlands Marechaussee）與北荷蘭省檢察署確認調查中。10 月已逮捕一名嫌犯，細節未公開。當局調查是否與其他類似貨物竊盜案有關。晶片下落未公開，可能還有後續逮捕。",
+    "site": "NL Times（引 Crime Station）",
+    "url": "https://nltimes.nl/2026/12/07/eur15-million-us-computer-chips-stolen-schiphol-airport-truck-heist-report",
+    "en": {
+      "date": "Summer 2026 (date not disclosed)",
+      "area": "Netherlands",
+      "place": "Schiphol Airport, Netherlands (air import from the United States)",
+      "cargo": "Computer chips",
+      "type": "Cargo theft in transit",
+      "value": "More than EUR 15 million (media estimate)",
+      "summary": "In summer 2026, computer chips that arrived from the United States through Amsterdam Schiphol Airport were stolen from a truck. The loss is valued at more than EUR 15 million (media estimate) and is believed to be the largest truck cargo theft in Dutch history. The Royal Netherlands Marechaussee and the North Holland branch of the Public Prosecution Service confirmed that an investigation is underway. One suspect was arrested in October, and details have not been released. Authorities are investigating whether the case is connected to other similar cargo thefts. The whereabouts of the chips have not been disclosed, and further arrests remain possible."
+    },
+    "geo": {
+      "mapped": false,
+      "states": [],
+      "origin": null,
+      "dest": null,
+      "note": "非美國地點"
+    }
+  },
+  {
     "sort": "2026-11-06",
     "date": "2026-11-06",
     "month": "2026-11",

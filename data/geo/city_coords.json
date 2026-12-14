@@ -92,6 +92,12 @@
       "census_name": "San Jose city",
       "geoid": "0668000"
     },
+    "Los Angeles, CA": {
+      "lat": 34.019394,
+      "lon": -118.410825,
+      "census_name": "Los Angeles city",
+      "geoid": "0644000"
+    },
     "Las Vegas, NV": {
       "lat": 36.233499,
       "lon": -115.264037,
