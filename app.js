@@ -12,18 +12,20 @@
   const LANG_KEY = "aicargo.lang";
   const MONTHS_EN = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 
+  // Category colors appear only on small badges, chart legends and chart marks.
+  // One restrained navy / blue / slate family; claims stay a neutral slate blue.
   const TYPE_COLORS = {
-    運輸竊盜: "#000F47",
-    劫車: "#D92D20",
-    倉儲竊盜: "#B54708",
-    追回查獲: "#067647",
-    理賠與訴訟: "#475569",
+    運輸竊盜: "#142C4C",
+    劫車: "#2563EB",
+    倉儲竊盜: "#7BA4E6",
+    追回查獲: "#0F766E",
+    理賠與訴訟: "#51627F",
   };
 
   const REPORT_COLORS = {
-    產業報告: "#002C77",
-    媒體調查: "#BE185D",
-    保險市場: "#0E7490",
+    產業報告: "#142C4C",
+    媒體調查: "#51627F",
+    保險市場: "#2563EB",
   };
 
   const plural = (n, one, many) => (n === 1 ? one : many);
@@ -32,7 +34,16 @@
     zh: {
       htmlLang: "zh-Hant",
       title: "AI 貨損紀實",
+      subtitle: "AI Cargo Loss Ledger",
       tagline: "AI 產品運輸保險事故新聞彙整",
+      curated: "Gary Chen 整理",
+      zoneIncidents: "事故紀實",
+      zoneIncidentsDesc: "逐筆收錄的實際運輸事故，可依類型、州別、月份與關鍵字篩選。",
+      zoneIntel: "產業動態與市場趨勢",
+      zoneIntelDesc: "產業報告、媒體調查與保險市場動態，不計入上方事故件數。",
+      sourcesNote: "每則事故與報告均附原始來源連結，主要媒體與機構列於延伸閱讀。",
+      sourcesLink: "查看延伸閱讀",
+      valueLabel: "估計價值",
       pageTitle: "AI 貨損紀實｜AI Cargo Loss Ledger",
       description: "彙整與 AI 伺服器、GPU 與晶片、資料中心設備相關的運輸事故，以及產業報告與保險市場動態。",
       skip: "跳至內容",
@@ -128,7 +139,17 @@
     en: {
       htmlLang: "en",
       title: "AI Cargo Loss Ledger",
-      tagline: "AI Cargo Transit Insurance Incident News Digest",
+      // The English subtitle carries the tagline, so the Chinese tagline line stays empty (hidden by CSS).
+      subtitle: "AI Cargo Transit Insurance Incident News Digest",
+      tagline: "",
+      curated: "Curated by Gary Chen",
+      zoneIncidents: "Incident ledger",
+      zoneIncidentsDesc: "Individual transit incidents, filterable by type, state, month and keyword.",
+      zoneIntel: "Industry and market intelligence",
+      zoneIntelDesc: "Industry reports, media investigations and insurance market updates. Not counted in the incident totals above.",
+      sourcesNote: "Every incident and report links to its original source. Main outlets and institutions are listed under Further reading.",
+      sourcesLink: "See further reading",
+      valueLabel: "Est. value",
       pageTitle: "AI 貨損紀實｜AI Cargo Loss Ledger",
       description: "A digest of transit incidents involving AI servers, GPUs and chips, and data center equipment, plus industry reports and insurance market developments.",
       skip: "Skip to content",
@@ -434,22 +455,25 @@
     return t().chartNote(year, plotted, undated);
   }
 
-  function countUp(node, target, ms, format) {
-    const apply = (value) => {
-      node.textContent = format(Math.round(value));
-    };
-    if (reducedMotion) {
-      apply(target);
+  // KPI figures are written once, exactly as the data says. No count-up: a mid-animation
+  // frame once showed US$149M+ while the data says US$150M+. Currency and unit parts are
+  // wrapped in .unit for styling only; the element's text is still the exact formatted string.
+  function setMetricValue(node, text) {
+    node.replaceChildren();
+    const m = /^(\D*)(\d[\d,.]*)(.*)$/.exec(text);
+    if (!m) {
+      node.textContent = text;
       return;
     }
-    const t0 = performance.now();
-    const tick = (now) => {
-      if (!node.isConnected) return;
-      const p = Math.min(1, (now - t0) / ms);
-      apply(target * (1 - Math.pow(1 - p, 3)));
-      if (p < 1) requestAnimationFrame(tick);
+    const unit = (part) => {
+      const span = document.createElement("span");
+      span.className = "unit";
+      span.textContent = part;
+      return span;
     };
-    requestAnimationFrame(tick);
+    if (m[1]) node.append(unit(m[1]));
+    node.append(document.createTextNode(m[2]));
+    if (m[3]) node.append(unit(m[3]));
   }
 
   async function loadJson(path) {
@@ -466,6 +490,7 @@
     const panel = loading.querySelector(".panel");
     panel.removeAttribute("data-i18n");
     panel.textContent = t().loadError(error && error.message ? error.message : t().retryLater);
+    showFooter();
   }
 
   // ---- shared incident filters ---------------------------------------------
@@ -659,16 +684,11 @@
     chipRow.setAttribute("role", "group");
     chipRow.setAttribute("aria-labelledby", "filter-type-label");
     for (const value of [ALL, ...TYPE_ORDER]) {
-      const color = value === ALL ? "#0B4BFF" : TYPE_COLORS[value] || "#0B4BFF";
       const button = document.createElement("button");
       button.type = "button";
       button.className = "chip";
-      button.style.setProperty("--chip", color);
-      button.style.setProperty("--ink-on", inkFor(color));
-      const dot = document.createElement("i");
-      dot.className = "dot";
       const text = document.createTextNode("");
-      button.append(dot, text);
+      button.append(text);
       button.addEventListener("click", () => setFilters({ type: value }));
       chipRow.append(button);
       fbar.chips.push({ value, button, text });
@@ -802,22 +822,16 @@
     const enHeads = lang === "en" && state.meta.en && Array.isArray(state.meta.en.headlines) ? state.meta.en.headlines : [];
     const tiles = [
       {
-        target: items.length,
-        format: (n) => String(n),
+        text: String(items.length),
         label: t().metricIncidents,
         detail: t().metricUpdated,
-        color: "#000F47",
-        ms: 1600,
       },
       ...(Array.isArray(headlines) ? headlines : []).map((tile, i) => {
         const en = enHeads[i] || {};
         return {
-          target: Number(tile.target) || 0,
-          format: (n) => applyFormat(tile.format, n),
+          text: applyFormat(tile.format, Number(tile.target) || 0),
           label: (lang === "en" && en.label) || tile.label || "",
           detail: (lang === "en" && en.detail) || tile.detail || "",
-          color: tile.color || "#002C77",
-          ms: 1800,
         };
       }),
     ];
@@ -827,7 +841,7 @@
       card.className = "metric";
       const value = document.createElement("div");
       value.className = "value";
-      value.textContent = "0";
+      setMetricValue(value, tile.text);
       const label = document.createElement("div");
       label.className = "label";
       label.textContent = tile.label;
@@ -836,7 +850,6 @@
       detail.textContent = tile.detail;
       card.append(value, label, detail);
       host.append(card);
-      countUp(value, tile.target, tile.ms, tile.format);
     }
   }
 
@@ -873,7 +886,7 @@
     pauseBtn.type = "button";
     pauseBtn.className = "ticker-pause";
     pauseBtn.textContent = t().pause;
-    head.append(pulseDot("#95CAFF"), document.createTextNode(t().tickerLabel), counter, pauseBtn);
+    head.append(pulseDot("#2563EB"),document.createTextNode(t().tickerLabel), counter, pauseBtn);
 
     const body = document.createElement("div");
     body.className = "ticker-body";
@@ -910,7 +923,7 @@
       const place = document.createElement("span");
       place.className = "ticker-place";
       place.textContent = `${pk(item, "date")}${t().pairSep}${pk(item, "place")}`;
-      meta.append(tag(itemTypeName(item), TYPE_COLORS[item.type] || "#0B4BFF"), place);
+      meta.append(tag(itemTypeName(item), TYPE_COLORS[item.type] || "#2563EB"), place);
       const summary = document.createElement("div");
       summary.className = "ticker-summary";
       summary.textContent = pk(item, "summary");
@@ -1007,8 +1020,6 @@
         const button = document.createElement("button");
         button.type = "button";
         button.className = "chip";
-        button.style.setProperty("--chip", "#0B4BFF");
-        button.style.setProperty("--ink-on", "#FFFFFF");
         button.textContent = value;
         button.setAttribute("aria-pressed", value === year ? "true" : "false");
         if (value === year) button.classList.add("is-on");
@@ -1045,14 +1056,16 @@
         legend.append(span);
       }
 
-      const W = 360;
-      const H = 188;
+      // Wider drawing on tablet and desktop so axis text stays near its real pixel size.
+      const wide = window.matchMedia("(min-width: 641px)").matches;
+      const W = wide ? 640 : 360;
+      const H = wide ? 236 : 196;
       const padX = 6;
-      const top = 20;
-      const bottom = 28;
+      const top = 22;
+      const bottom = 30;
       const n = data.length;
       const slot = (W - 2 * padX) / n;
-      const bw = Math.max(slot * 0.62, 8);
+      const bw = Math.max(slot * 0.58, 8);
       const max = Math.max(1, ...data.map((d) => d.items.length));
       const ph = H - top - bottom;
 
@@ -1071,6 +1084,7 @@
       axis.setAttribute("y1", String(H - bottom));
       axis.setAttribute("y2", String(H - bottom));
       axis.setAttribute("stroke", "#CBD5E1");
+      axis.setAttribute("shape-rendering", "crispEdges");
       svg.append(axis);
 
       const detail = document.createElement("div");
@@ -1092,9 +1106,9 @@
           band.setAttribute("width", String(slot));
           band.setAttribute("height", String(H));
           band.setAttribute("rx", "4");
-          band.setAttribute("fill", "#E6EDFF");
-          band.setAttribute("stroke", "#0B4BFF");
-          band.setAttribute("stroke-width", "1.5");
+          band.setAttribute("fill", "#EEF3FB");
+          band.setAttribute("stroke", "#142C4C");
+          band.setAttribute("stroke-width", "1.25");
           g.append(band);
         }
         const tip = svgEl("title");
@@ -1102,7 +1116,6 @@
         g.append(tip);
         const grow = svgEl("g");
         grow.setAttribute("class", "bar-grow");
-        grow.style.animationDelay = `${i * 40}ms`;
         let yTop = H - bottom;
         for (const type of INCIDENT_TYPES) {
           const k = bucket.items.filter((item) => item.type === type).length;
@@ -1126,7 +1139,9 @@
           label.setAttribute("x", String(x + bw / 2));
           label.setAttribute("y", String(count > 0 ? H - bottom - h - 5 : H - bottom - 8));
           label.setAttribute("text-anchor", "middle");
-          label.setAttribute("font-size", "11");
+          label.setAttribute("font-size", "12");
+          label.setAttribute("font-weight", "600");
+          label.setAttribute("fill", "#64748B");
           label.textContent = String(count);
           g.append(label);
         }
@@ -1134,8 +1149,8 @@
         tick.setAttribute("x", String(x + bw / 2));
         tick.setAttribute("y", String(H - 8));
         tick.setAttribute("text-anchor", "middle");
-        tick.setAttribute("font-size", "11");
-        tick.setAttribute("fill", bucket.future ? "#64748B" : "#334155");
+        tick.setAttribute("font-size", "12");
+        tick.setAttribute("fill", selected ? "#142C4C" : bucket.future ? "#94A3B8" : "#64748B");
         if (selected) tick.setAttribute("font-weight", "700");
         tick.textContent = t().monthTick(Number(bucket.key.slice(5)));
         g.append(tick);
@@ -1170,7 +1185,7 @@
           row.className = "month-item";
           const dot = document.createElement("i");
           dot.className = "dot";
-          dot.style.background = TYPE_COLORS[item.type] || "#0B4BFF";
+          dot.style.background = TYPE_COLORS[item.type] || "#2563EB";
           const text = document.createElement("span");
           const sep = t().fieldSep;
           text.textContent = `${pk(item, "date")}${t().pairSep}${pk(item, "place")}${sep}${pk(item, "cargo")}${sep}${pk(item, "value")}`;
@@ -1183,7 +1198,7 @@
         cols.forEach((col, idx) => {
           const on = idx === i;
           if (col.grow) col.grow.style.opacity = on ? "1" : "0.6";
-          if (col.label) col.label.setAttribute("fill", on ? "#0F172A" : "#5C6E8A");
+          if (col.label) col.label.setAttribute("fill", on ? "#0F172A" : "#64748B");
         });
         renderDetail(data[i]);
       }
@@ -1231,7 +1246,7 @@
     const max = Math.max(1, ...bars.map((bar) => bar.value));
     const host = document.getElementById("type-bars");
     host.replaceChildren();
-    bars.forEach((bar, i) => {
+    bars.forEach((bar) => {
       const row = document.createElement("div");
       row.className = "type-row";
       const name = document.createElement("span");
@@ -1242,8 +1257,7 @@
       const fill = document.createElement("div");
       fill.className = "bar-fill";
       fill.style.width = `${(bar.value / max) * 100}%`;
-      fill.style.background = TYPE_COLORS[bar.key] || "#0B4BFF";
-      fill.style.animationDelay = `${i * 80}ms`;
+      fill.style.background = TYPE_COLORS[bar.key] || "#2563EB";
       track.append(fill);
       const count = document.createElement("span");
       count.className = "type-count";
@@ -1255,31 +1269,37 @@
 
   function createIncidentCard(item, language, latest) {
     const L = I18N[language];
-    const color = TYPE_COLORS[item.type] || "#0B4BFF";
+    const color = TYPE_COLORS[item.type] || "#2563EB";
     const card = document.createElement("article");
     card.className = "incident-card";
-    card.style.setProperty("--accent", color);
+    // Metadata row: date on the left, category badge on the right.
     const top = document.createElement("div");
     top.className = "card-top";
     const date = document.createElement("span");
     date.className = "date-cell";
-    if (item === latest) date.append(pulseDot("#0B4BFF"));
+    if (item === latest) date.append(pulseDot("#2563EB"));
     date.append(document.createTextNode(pick(item, "date", language)));
     top.append(date, tag(itemTypeName(item, language), color));
     const title = document.createElement("h3");
     title.textContent = pick(item, "cargo", language);
     const place = document.createElement("p");
-    place.className = "card-summary";
+    place.className = "card-place";
     place.textContent = pick(item, "place", language);
-    const value = document.createElement("p");
+    const metric = document.createElement("div");
+    metric.className = "card-metric";
+    const metricLabel = document.createElement("span");
+    metricLabel.className = "card-metric-label";
+    metricLabel.textContent = L.valueLabel;
+    const value = document.createElement("span");
     value.className = "card-value";
     value.textContent = pick(item, "value", language);
+    metric.append(metricLabel, value);
     const summary = document.createElement("p");
     summary.className = "card-summary";
     summary.textContent = pick(item, "summary", language);
     const link = extLink(item.url, L.sourceLabel(item.site));
     link.classList.add("card-link");
-    card.append(top, title, place, value, summary, link);
+    card.append(top, title, place, metric, summary, link);
     return card;
   }
 
@@ -1330,7 +1350,7 @@
       for (const item of list) {
         const tr = document.createElement("tr");
         const date = document.createElement("td");
-        if (item === latest) date.append(pulseDot("#0B4BFF"));
+        if (item === latest) date.append(pulseDot("#2563EB"));
         date.append(document.createTextNode(pk(item, "date")));
         const place = document.createElement("td");
         place.textContent = pk(item, "place");
@@ -1341,7 +1361,7 @@
         typeSpan.className = "type-cell";
         const dot = document.createElement("i");
         dot.className = "dot";
-        dot.style.background = TYPE_COLORS[item.type] || "#0B4BFF";
+        dot.style.background = TYPE_COLORS[item.type] || "#2563EB";
         typeSpan.append(dot, document.createTextNode(itemTypeName(item)));
         type.append(typeSpan);
         const value = document.createElement("td");
@@ -1377,17 +1397,12 @@
     function draw() {
       host.replaceChildren();
       for (const option of options) {
-        const color = option.value === ALL ? "#0B4BFF" : (REPORT_COLORS[option.value] || "#0B4BFF");
         const button = document.createElement("button");
         button.type = "button";
         button.className = "chip";
-        button.style.setProperty("--chip", color);
-        button.style.setProperty("--ink-on", inkFor(color));
         button.setAttribute("aria-pressed", option.value === kind ? "true" : "false");
         if (option.value === kind) button.classList.add("is-on");
-        const dot = document.createElement("i");
-        dot.className = "dot";
-        button.append(dot, document.createTextNode(`${option.label} ${option.count}`));
+        button.append(document.createTextNode(`${option.label} ${option.count}`));
         button.addEventListener("click", () => {
           kind = option.value;
           draw();
@@ -1398,10 +1413,9 @@
       const shown = sorted.filter((report) => kind === ALL || report.kind === kind);
       grid.replaceChildren();
       shown.forEach((report, i) => {
-        const color = REPORT_COLORS[report.kind] || "#002C77";
+        const color = REPORT_COLORS[report.kind] || "#142C4C";
         const card = document.createElement("article");
         card.className = "report-card";
-        card.style.setProperty("--accent", color);
         card.style.animationDelay = `${Math.min(i, 14) * 50}ms`;
         const top = document.createElement("div");
         top.className = "report-top";
@@ -1479,8 +1493,9 @@
     WA: "Washington", WV: "West Virginia", WI: "Wisconsin", WY: "Wyoming",
   };
 
-  const MAP_COUNT_COLORS = ["#95CAFF", "#5B9DF5", "#0B4BFF", "#002C77", "#000F47"];
-  const MAP_ZERO = "#E1E7F0";
+  // Muted single-hue blue choropleth, light to dark. Zero is a neutral cool grey.
+  const MAP_COUNT_COLORS = ["#D3E0F4", "#A3BDE4", "#6D93D1", "#3D68AE", "#1B3A6B"];
+  const MAP_ZERO = "#E7ECF3";
   const MAP_URL = "data/geo/us-states-albers-10m.json";
   const CITY_URL = "data/geo/city_coords.json";
 
@@ -1583,7 +1598,6 @@
     const toggle = document.createElement("button");
     toggle.type = "button";
     toggle.className = "chip map-unmapped-toggle";
-    toggle.style.setProperty("--chip", "#0B4BFF");
     toggle.setAttribute("aria-controls", "map-unmapped-list");
     const box = document.createElement("div");
     box.id = "map-unmapped-list";
@@ -1603,7 +1617,7 @@
   }
 
   function legendIcon(kind) {
-    const color = "#002C77";
+    const color = "#142C4C";
     const svg = svgNode("svg", { width: 28, height: 12, viewBox: "0 0 28 12", "aria-hidden": "true", focusable: "false" });
     if (kind === "solid" || kind === "dashed") {
       const line = svgNode("line", { x1: 1, y1: 6, x2: 27, y2: 6, stroke: color, "stroke-width": 2 });
@@ -1668,6 +1682,43 @@
 
     const focusRing = svgNode("path", { class: "map-focus-ring", d: "" });
     gOutline.append(focusRing);
+
+    // Tooltip for hover, keyboard focus and tap: state name plus its incident count. Positions
+    // are canvas pixels; it never takes pointer events, so clicks still reach the states.
+    const tipEl = document.createElement("div");
+    tipEl.className = "map-tip";
+    tipEl.setAttribute("aria-hidden", "true");
+    tipEl.hidden = true;
+    let tipTimer = 0;
+    const hideTip = () => {
+      window.clearTimeout(tipTimer);
+      tipEl.hidden = true;
+    };
+    const showTip = (code, px, py, autoHideMs) => {
+      window.clearTimeout(tipTimer);
+      const name = document.createElement("strong");
+      name.textContent = nameOf(code);
+      const num = document.createElement("span");
+      num.textContent = L.countUnit(counts[code] || 0);
+      tipEl.replaceChildren(name, num);
+      tipEl.hidden = false;
+      const box = canvas.getBoundingClientRect();
+      const half = tipEl.offsetWidth / 2 + 4;
+      tipEl.style.left = `${Math.max(half, Math.min(box.width - half, px))}px`;
+      tipEl.style.top = `${Math.max(tipEl.offsetHeight + 14, py)}px`;
+      if (autoHideMs) tipTimer = window.setTimeout(hideTip, autoHideMs);
+    };
+    // Canvas pixel position of a point given in SVG units.
+    const svgToCanvas = (xy) => {
+      const c = canvas.getBoundingClientRect();
+      const s = svg.getBoundingClientRect();
+      const k = s.width / 975;
+      return [s.left - c.left + xy[0] * k, s.top - c.top + xy[1] * k];
+    };
+    const tipAtPointer = (code, event) => {
+      const c = canvas.getBoundingClientRect();
+      showTip(code, event.clientX - c.left, event.clientY - c.top);
+    };
     const paths = {};
     const codes = Object.keys(geo.states);
     for (const code of codes) {
@@ -1700,8 +1751,20 @@
           visible = true;
         }
         focusRing.setAttribute("d", visible ? st.d : "");
+        if (visible && st.center) {
+          const [px, py] = svgToCanvas(st.center);
+          showTip(code, px, py);
+        }
       });
-      p.addEventListener("blur", () => focusRing.setAttribute("d", ""));
+      p.addEventListener("blur", () => {
+        focusRing.setAttribute("d", "");
+        hideTip();
+      });
+      p.addEventListener("pointerenter", (event) => tipAtPointer(code, event));
+      p.addEventListener("pointermove", (event) => {
+        if (event.pointerType === "mouse") tipAtPointer(code, event);
+      });
+      p.addEventListener("pointerleave", hideTip);
       gStates.append(p);
       paths[code] = p;
       if (n > 0 && st.center) {
@@ -1724,7 +1787,7 @@
         gNumbers.append(label);
       }
     }
-    // Selection = dark outer stroke (#002C77) + white inner stroke, so it reads on both the
+    // Selection = dark outer stroke (#142C4C) + white inner stroke, so it reads on both the
     // darkest states and the pale ones. Both paths always receive the same `d`.
     const outline = svgNode("path", { class: "map-outline", d: "" });
     const outlineInner = svgNode("path", { class: "map-outline-inner", d: "" });
@@ -1734,7 +1797,7 @@
     const seenPoints = {};
     const ordered = [...entries].sort((a, b) => (a.item.sort < b.item.sort ? -1 : a.item.sort > b.item.sort ? 1 : 0));
     for (const { item, g } of ordered) {
-      const color = TYPE_COLORS[item.type] || "#0B4BFF";
+      const color = TYPE_COLORS[item.type] || "#2563EB";
       const tip = `${pick(item, "date", language)}${L.pairSep}${pick(item, "place", language)}`;
       const related = [...new Set([
         ...g.states,
@@ -1803,7 +1866,7 @@
       if (mark.childNodes.length) gMarks.append(mark);
     }
 
-    canvas.replaceChildren(svg);
+    canvas.replaceChildren(svg, tipEl);
 
     // ---- legend ----
     legend.replaceChildren();
@@ -1863,12 +1926,8 @@
       const button = document.createElement("button");
       button.type = "button";
       button.className = "chip";
-      button.style.setProperty("--chip", "#0B4BFF");
-      button.style.setProperty("--ink-on", "#FFFFFF");
       button.setAttribute("aria-pressed", "false");
-      const dot = document.createElement("i");
-      dot.className = "dot";
-      button.append(dot, document.createTextNode(`${nameOf(code)} ${counts[code]}`));
+      button.append(document.createTextNode(`${nameOf(code)} ${counts[code]}`));
       button.addEventListener("click", () => toggleState(code, "chip"));
       rank.append(button);
       chipFor[code] = button;
@@ -1910,7 +1969,6 @@
       const clearBtn = document.createElement("button");
       clearBtn.type = "button";
       clearBtn.className = "chip";
-      clearBtn.style.setProperty("--chip", "#0B4BFF");
       clearBtn.textContent = L.mapClear;
       clearBtn.addEventListener("click", () => toggleState(selected, ""));
       head.append(title, clearBtn);
@@ -1942,6 +2000,11 @@
     }
 
     applySelection(Boolean(intent && intent.scroll));
+    // A tap or click rebuilds the map; show the tapped state's tooltip again briefly.
+    if (selected && intent && intent.focus && intent.focus.kind === "path" && geo.states[selected].center) {
+      const [px, py] = svgToCanvas(geo.states[selected].center);
+      showTip(selected, px, py, 3500);
+    }
     if (intent && intent.focus) {
       const target = intent.focus.kind === "chip" ? chipFor[intent.focus.code] : paths[intent.focus.code];
       if (target) target.focus({ preventScroll: true });
@@ -2043,7 +2106,21 @@
     const main = document.getElementById("main");
     main.hidden = false;
     main.dataset.ready = "true";
+    showFooter();
   }
+
+  function showFooter() {
+    const footer = document.getElementById("site-footer");
+    if (footer) footer.hidden = false;
+  }
+
+  // The month chart picks its drawing width from the viewport; repaint when it crosses the breakpoint.
+  const wideQuery = window.matchMedia("(min-width: 641px)");
+  const onWideChange = () => {
+    if (state) renderMonthChart(filteredIncidentList("month"));
+  };
+  if (wideQuery.addEventListener) wideQuery.addEventListener("change", onWideChange);
+  else if (wideQuery.addListener) wideQuery.addListener(onWideChange);
 
   for (const button of document.querySelectorAll(".lang-switch button")) {
     button.addEventListener("click", () => setLang(button.dataset.lang));
