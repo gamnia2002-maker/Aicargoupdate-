@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#002C77">
+  <meta name="theme-color" content="#0B172A">
   <title>AI 貨損紀實｜AI Cargo Loss Ledger</title>
   <meta property="og:title" content="AI 貨損紀實｜AI Cargo Loss Ledger">
   <meta name="twitter:title" content="AI 貨損紀實｜AI Cargo Loss Ledger">
@@ -18,22 +18,28 @@
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=Noto+Sans+TC:wght@400..700&display=swap">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;700&display=swap">
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
   <a class="skip" href="#main" data-i18n="skip">跳至內容</a>
   <header class="site-header">
     <div class="wrap header-wrap">
-      <div class="lang-switch" role="group" aria-label="語言 / Language">
-        <button type="button" data-lang="zh" aria-pressed="true" lang="zh-Hant">中</button>
-        <button type="button" data-lang="en" aria-pressed="false" lang="en">EN</button>
+      <div class="hero-bar">
+        <p class="updated"><span data-i18n="updatedLabel">最後更新：</span><time id="updated" datetime=""></time></p>
+        <div class="lang-switch" role="group" aria-label="語言 / Language">
+          <button type="button" data-lang="zh" aria-pressed="true" lang="zh-Hant">中</button>
+          <button type="button" data-lang="en" aria-pressed="false" lang="en">EN</button>
+        </div>
       </div>
       <h1 data-i18n="title">AI 貨損紀實</h1>
+      <p class="subtitle" lang="en" data-i18n="subtitle">AI Cargo Loss Ledger</p>
       <p class="tagline" data-i18n="tagline">AI 產品運輸保險事故新聞彙整</p>
       <p id="summary" class="summary" data-i18n="loading">資料載入中…</p>
-      <p class="disclaimer-teaser"><a href="#disclaimer" data-i18n="teaser">本頁彙整公開網路資訊，僅供參考，詳見免責聲明</a></p>
-      <p class="updated"><span data-i18n="updatedLabel">最後更新：</span><time id="updated" datetime=""></time></p>
+      <div class="hero-foot">
+        <p class="curated" data-i18n="curated">Gary Chen 整理</p>
+        <p class="disclaimer-teaser"><a href="#disclaimer" data-i18n="teaser">本頁彙整公開網路資訊，僅供參考，詳見免責聲明</a></p>
+      </div>
     </div>
   </header>
   <div id="loading" class="wrap">
@@ -46,9 +52,14 @@
     </div>
   </noscript>
   <main id="main" class="wrap" hidden>
-    <section class="panel" aria-label="指標" data-i18n-aria="metricsAria">
+    <section class="metrics-section" aria-label="指標" data-i18n-aria="metricsAria">
       <div id="metrics" class="metrics"></div>
     </section>
+
+    <div class="zone-head zone-incidents">
+      <p class="zone-kicker" data-i18n="zoneIncidents">事故紀實</p>
+      <p class="zone-desc" data-i18n="zoneIncidentsDesc">逐筆收錄的實際運輸事故，可依類型、州別、月份與關鍵字篩選。</p>
+    </div>
 
     <section id="filter-panel" class="panel filter-panel">
       <div id="filter-bar" class="filter-bar" role="search" aria-label="篩選事故" data-i18n-aria="filterAria"></div>
@@ -57,11 +68,6 @@
     <section class="panel" aria-labelledby="h-latest">
       <h2 id="h-latest" data-i18n="hLatest">最新事故</h2>
       <div id="ticker"></div>
-    </section>
-
-    <section class="panel callout" aria-labelledby="h-trends">
-      <h2 id="h-trends" data-i18n="hTrends">重點趨勢</h2>
-      <ol id="trends" class="trends"></ol>
     </section>
 
     <section class="panel" aria-labelledby="h-month">
@@ -94,28 +100,49 @@
       <p class="note" data-i18n="listNote">金額以原始報導為準，多為美元；日期標示「約」或月份者，代表來源未公布確切日期。</p>
     </section>
 
-    <section class="panel" aria-labelledby="h-reports">
+    <div class="zone-head zone-intel">
+      <p class="zone-kicker" data-i18n="zoneIntel">產業動態與市場趨勢</p>
+      <p class="zone-desc" data-i18n="zoneIntelDesc">產業報告、媒體調查與保險市場動態，不計入上方事故件數。</p>
+    </div>
+
+    <section class="panel panel-intel callout" aria-labelledby="h-trends">
+      <h2 id="h-trends" data-i18n="hTrends">重點趨勢</h2>
+      <ol id="trends" class="trends"></ol>
+    </section>
+
+    <section class="panel panel-intel" aria-labelledby="h-reports">
       <h2 id="h-reports" data-i18n="hReports">產業報告與保險市場動態</h2>
       <div id="report-seg" class="chips" role="toolbar" aria-label="依類別篩選報告" data-i18n-aria="kindFilterAria"></div>
       <div id="report-cards" class="report-grid"></div>
     </section>
 
-    <section class="panel" aria-labelledby="h-extra">
+    <section class="panel panel-intel" aria-labelledby="h-extra">
       <h2 id="h-extra" data-i18n="hExtra">延伸閱讀</h2>
       <div id="extra-links" class="link-grid"></div>
     </section>
-
-    <section id="disclaimer" class="disclaimer" aria-labelledby="h-disclaimer">
-      <h2 id="h-disclaimer">免責聲明</h2>
-      <p>本網頁內容彙整自公開媒體報導及網路資訊，僅供一般資訊參考。各則內容之正確性、完整性與時效性以原始來源為準，未經逐一查證，亦不保證其真實性；所列金額多為媒體或機構估計值。本網頁不構成保險、法律、理賠或投資建議，亦不影響任何保險契約之條款、承保範圍或理賠結果。讀者如需作成決策，請詳閱原始來源並諮詢專業顧問。因使用或信賴本網頁內容所生之任何損失，概不負責。各來源內容之著作權歸原媒體所有。</p>
-      <h3>Disclaimer</h3>
-      <p>This page is compiled from publicly available media reports and online sources for general information only. Accuracy, completeness and timeliness are subject to the original sources, which have not been independently verified; loss amounts are mostly estimates reported by media or third parties. Nothing on this page constitutes insurance, legal, claims or investment advice, nor does it affect the terms, coverage or claims outcome of any insurance policy. Please refer to the original sources and consult a qualified professional before making any decision. No liability is accepted for any loss arising from use of or reliance on this content. All source content remains the copyright of its respective publishers.</p>
-    </section>
-
-    <section class="panel signature-panel" aria-label="整理者" data-i18n-aria="signatureAria">
-      <p class="signature">Gary Chen 整理</p>
-    </section>
   </main>
+
+  <footer id="site-footer" class="site-footer" hidden>
+    <div class="wrap footer-wrap">
+      <div class="footer-top">
+        <div class="footer-brand">
+          <p class="footer-title">AI 貨損紀實｜AI Cargo Loss Ledger</p>
+          <p class="footer-sources"><span data-i18n="sourcesNote">每則事故與報告均附原始來源連結，主要媒體與機構列於延伸閱讀。</span> <a href="#h-extra" data-i18n="sourcesLink">查看延伸閱讀</a></p>
+        </div>
+        <p class="curated" data-i18n="curated">Gary Chen 整理</p>
+      </div>
+      <section id="disclaimer" class="disclaimer" aria-labelledby="h-disclaimer">
+        <div class="disclaimer-col" lang="zh-Hant">
+          <h2 id="h-disclaimer">免責聲明</h2>
+          <p>本網頁內容彙整自公開媒體報導及網路資訊，僅供一般資訊參考。各則內容之正確性、完整性與時效性以原始來源為準，未經逐一查證，亦不保證其真實性；所列金額多為媒體或機構估計值。本網頁不構成保險、法律、理賠或投資建議，亦不影響任何保險契約之條款、承保範圍或理賠結果。讀者如需作成決策，請詳閱原始來源並諮詢專業顧問。因使用或信賴本網頁內容所生之任何損失，概不負責。各來源內容之著作權歸原媒體所有。</p>
+        </div>
+        <div class="disclaimer-col" lang="en">
+          <h3>Disclaimer</h3>
+          <p>This page is compiled from publicly available media reports and online sources for general information only. Accuracy, completeness and timeliness are subject to the original sources, which have not been independently verified; loss amounts are mostly estimates reported by media or third parties. Nothing on this page constitutes insurance, legal, claims or investment advice, nor does it affect the terms, coverage or claims outcome of any insurance policy. Please refer to the original sources and consult a qualified professional before making any decision. No liability is accepted for any loss arising from use of or reliance on this content. All source content remains the copyright of its respective publishers.</p>
+        </div>
+      </section>
+    </div>
+  </footer>
   <script src="vendor/d3-array.min.js" defer></script>
   <script src="vendor/d3-geo.min.js" defer></script>
   <script src="vendor/topojson-client.min.js" defer></script>
