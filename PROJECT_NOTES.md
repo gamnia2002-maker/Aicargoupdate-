@@ -90,13 +90,13 @@ The suite checks both languages for runtime errors, failed local requests, overf
 
 ## Current version and status
 
-- The 12/19 v1 redesign is live on `main` at `2d2c59d`.
-- The mobile UX and polish changes are on `fix/mobile-ux-and-polish` awaiting approval.
+- The 12/19 v1 redesign went live on `main` at `2d2c59d`.
+- On 2026-12-20, PR #13 (`fix/data-en-sources-and-dashes`, `42efb1c`, merge `bb99c5a`) and the mobile UX and polish changes (`fix/mobile-ux-and-polish`, `116ba52`, merge `ca2f987`) were both merged into `main` after Gary approved going live, and are live.
 
 ## v1.1 Polish & Mobile UX Upgrade (`fix/mobile-ux-and-polish`)
 
 - **Base:** `main` at `2d2c59d` (2026-12-19 v1 enterprise risk intelligence redesign live).
-- **Status:** Implemented, visually reviewed with `$impeccable`, and verified with Playwright on `fix/mobile-ux-and-polish` (local branch; awaiting 夥計 & Gary approval before merging to `main`).
+- **Status:** Implemented, visually reviewed with `$impeccable`, and verified with Playwright on `fix/mobile-ux-and-polish`. Merged into `main` on 2026-12-20 (merge `ca2f987`) together with PR #13 (`42efb1c`, merge `bb99c5a`) after Gary approved going live, and live.
 - **Measured improvements:**
   - Mobile scroll height: 390×844 ZH 27,955 → 12,138 px (-56.6%), EN 36,800 → 14,678 px (-60.1%); 375×667 ZH 28,549 → 12,295 px (-56.9%), EN 37,959 → 15,044 px (-60.4%).
   - Font payload: ZH 28 reqs / 1.99 MB → 2 reqs / 54.5 KB (-97.2%); EN 15 reqs / 1.28 MB → 2 reqs / 54.5 KB (-95.6%).
