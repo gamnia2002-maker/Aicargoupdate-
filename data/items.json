@@ -56,7 +56,8 @@
       "cargo": "Computer chips",
       "type": "Cargo theft in transit",
       "value": "More than EUR 15 million (media estimate)",
-      "summary": "In summer 2026, computer chips that arrived from the United States through Amsterdam Schiphol Airport were stolen from a truck. The loss is valued at more than EUR 15 million (media estimate) and is believed to be the largest truck cargo theft in Dutch history. The Royal Netherlands Marechaussee and the North Holland branch of the Public Prosecution Service confirmed that an investigation is underway. One suspect was arrested in October, and details have not been released. Authorities are investigating whether the case is connected to other similar cargo thefts. The whereabouts of the chips have not been disclosed, and further arrests remain possible."
+      "summary": "In summer 2026, computer chips that arrived from the United States through Amsterdam Schiphol Airport were stolen from a truck. The loss is valued at more than EUR 15 million (media estimate) and is believed to be the largest truck cargo theft in Dutch history. The Royal Netherlands Marechaussee and the North Holland branch of the Public Prosecution Service confirmed that an investigation is underway. One suspect was arrested in October, and details have not been released. Authorities are investigating whether the case is connected to other similar cargo thefts. The whereabouts of the chips have not been disclosed, and further arrests remain possible.",
+      "site": "NL Times (citing Crime Station)"
     },
     "geo": {
       "mapped": false,
@@ -447,7 +448,8 @@
       "cargo": "Server rack components",
       "type": "Hijacking",
       "value": "US$10 million",
-      "summary": "An SUV hit the escort vehicle so the trailer could be driven away, and investigators believe the GPS coordinates for the shipment were spoofed."
+      "summary": "An SUV hit the escort vehicle so the trailer could be driven away, and investigators believe the GPS coordinates for the shipment were spoofed.",
+      "site": "New York Post (citing NBC)"
     },
     "geo": {
       "mapped": true,
@@ -483,7 +485,8 @@
       "cargo": "Computer server equipment",
       "type": "Hijacking",
       "value": "US$13 million",
-      "summary": "An unidentified sedan struck an off-duty police officer hired as escort, and the trailer was then taken."
+      "summary": "An unidentified sedan struck an off-duty police officer hired as escort, and the trailer was then taken.",
+      "site": "New York Post (citing NBC)"
     },
     "geo": {
       "mapped": true,
@@ -617,7 +620,8 @@
       "cargo": "80 SK hynix memory modules",
       "type": "Warehouse theft",
       "value": "About NT$1 million (media estimate)",
-      "summary": "An inventory at the Wistron office in Neihu District, Taipei found a shortage of SK hynix memory. An engineer surnamed Hsu, age 32, employed for about five to six years and responsible for product assembly and testing, used his position from March to April 2026 to take 80 SK hynix memory modules held by other departments and resell them on an online platform at less than half the market price, for a total of about NT$1 million (media estimate). After comparing serial numbers with online transactions, the company reported the case to the police. From May, police detained people who bought and resold the stolen goods, and in the middle of June they detained Hsu. He was referred to the district prosecutors' office on suspicion of theft and receiving stolen property. The whereabouts of the stolen memory modules are still being traced."
+      "summary": "An inventory at the Wistron office in Neihu District, Taipei found a shortage of SK hynix memory. An engineer surnamed Hsu, age 32, employed for about five to six years and responsible for product assembly and testing, used his position from March to April 2026 to take 80 SK hynix memory modules held by other departments and resell them on an online platform at less than half the market price, for a total of about NT$1 million (media estimate). After comparing serial numbers with online transactions, the company reported the case to the police. From May, police detained people who bought and resold the stolen goods, and in the middle of June they detained Hsu. He was referred to the district prosecutors' office on suspicion of theft and receiving stolen property. The whereabouts of the stolen memory modules are still being traced.",
+      "site": "SET News (citing CTWANT, Liberty Times)"
     },
     "geo": {
       "mapped": false,
@@ -646,7 +650,8 @@
       "cargo": "Graphics cards (GPUs)",
       "type": "Cargo theft in transit",
       "value": "US$1.5 million",
-      "summary": "The trailer disappeared from Fullerton, according to an industry BOLO alert."
+      "summary": "The trailer disappeared from Fullerton, according to an industry BOLO alert.",
+      "site": "The Washington Post (via Yahoo)"
     },
     "geo": {
       "mapped": true,
@@ -683,7 +688,8 @@
       "cargo": "Hard drives",
       "type": "Cargo theft in transit",
       "value": "US$3.1 million",
-      "summary": "The trailer disappeared before reaching Mesa."
+      "summary": "The trailer disappeared before reaching Mesa.",
+      "site": "The Washington Post (via Yahoo)"
     },
     "geo": {
       "mapped": true,
@@ -789,7 +795,8 @@
       "cargo": "40 AI server racks and 108,230 memory modules",
       "type": "Cargo theft in transit",
       "value": "US$31 million",
-      "summary": "A fake driver took the trailer, and the GPS signal was lost near El Paso. The trailer was later found in Irwindale, California, and the Utah Attorney General's office is investigating."
+      "summary": "A fake driver took the trailer, and the GPS signal was lost near El Paso. The trailer was later found in Irwindale, California, and the Utah Attorney General's office is investigating.",
+      "site": "The Washington Post (via Yahoo)"
     },
     "geo": {
       "mapped": true,
@@ -861,7 +868,8 @@
       "cargo": "NVIDIA chips",
       "type": "Warehouse theft",
       "value": "About US$200,000",
-      "summary": "A warehouse theft involving chips valued at about US$200,000."
+      "summary": "A warehouse theft involving chips valued at about US$200,000.",
+      "site": "The Washington Post (via Yahoo)"
     },
     "geo": {
       "mapped": true,

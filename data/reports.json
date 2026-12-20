@@ -14,7 +14,8 @@
       "scope": "California, United States",
       "title": "California Post: AI server cargo theft rises in California, with CargoNet projecting statewide cargo theft losses above US$356 million in 2026",
       "value": "California cargo theft losses projected above US$356 million in 2026 (US$277 million in 2025, media estimates)",
-      "summary": "Keith Lewis, vice president of operations at Verisk CargoNet, said AI servers are small and highly valuable, and projected California cargo theft losses to exceed US$356 million in 2026, up from US$277 million in 2025 (media estimates). A single truckload of AI servers may be worth more than US$20 million. Thieves increasingly pose as truck drivers and collect AI servers from Southern California warehouses through seemingly legitimate pickups before disappearing; criminal groups research public cargo dispatch records to identify targets and then use fake or even real carriers to collect the freight. Stolen equipment is taken to a hidden location, repacked and sent to predetermined overseas buyers, often in China and other Asian countries, and Lewis said he has tracked it to 40 countries. The report cites the missing US$11.4 million Nvidia hardware load in Northern California as an example (already listed on this site)."
+      "summary": "Keith Lewis, vice president of operations at Verisk CargoNet, said AI servers are small and highly valuable, and projected California cargo theft losses to exceed US$356 million in 2026, up from US$277 million in 2025 (media estimates). A single truckload of AI servers may be worth more than US$20 million. Thieves increasingly pose as truck drivers and collect AI servers from Southern California warehouses through seemingly legitimate pickups before disappearing; criminal groups research public cargo dispatch records to identify targets and then use fake or even real carriers to collect the freight. Stolen equipment is taken to a hidden location, repacked and sent to predetermined overseas buyers, often in China and other Asian countries, and Lewis said he has tracked it to 40 countries. The report cites the missing US$11.4 million Nvidia hardware load in Northern California as an example (already listed on this site).",
+      "site": "New York Post (California Post)"
     }
   },
   {
@@ -32,7 +33,8 @@
       "scope": "United States",
       "title": "Overhaul U.S. Q3 2026 cargo theft report: truck stop share of thefts nearly triples, electronics the most stolen commodity",
       "value": "629 incidents (6.8 per day on average), down 8% year over year",
-      "summary": "Overhaul recorded 629 U.S. cargo theft incidents in Q3 2026, an average of 6.8 per day and 8% fewer than a year earlier, but Overhaul still rates the pre holiday threat environment as high. Truck stops and fuel stations rose from 7.3% to 20.7% of incidents, becoming the second most targeted location after warehouses and distribution centers. Noon to 6 p.m. became the highest risk window (32%), and Friday overtook Tuesday as the riskiest day with 20.5% of incidents. Electronics accounted for 23.3% of thefts, up 7.3 points from Q3 2025, which the report says is consistent with AI chips, computing components and data center equipment becoming one of the fastest growing targets. Dallas Fort Worth accounted for nearly one in five U.S. cargo thefts and 80.4% of Texas thefts, and the I-20 corridor in southern Dallas alone accounted for 82.1% of all U.S. truck stop and fuel station thefts."
+      "summary": "Overhaul recorded 629 U.S. cargo theft incidents in Q3 2026, an average of 6.8 per day and 8% fewer than a year earlier, but Overhaul still rates the pre holiday threat environment as high. Truck stops and fuel stations rose from 7.3% to 20.7% of incidents, becoming the second most targeted location after warehouses and distribution centers. Noon to 6 p.m. became the highest risk window (32%), and Friday overtook Tuesday as the riskiest day with 20.5% of incidents. Electronics accounted for 23.3% of thefts, up 7.3 points from Q3 2025, which the report says is consistent with AI chips, computing components and data center equipment becoming one of the fastest growing targets. Dallas Fort Worth accounted for nearly one in five U.S. cargo thefts and 80.4% of Texas thefts, and the I-20 corridor in southern Dallas alone accounted for 82.1% of all U.S. truck stop and fuel station thefts.",
+      "site": "PR Newswire (Overhaul)"
     }
   },
   {
@@ -203,7 +205,7 @@
     "kind": "產業報告",
     "scope": "墨西哥",
     "title": "Overhaul：墨西哥電子產品竊案第三季升溫",
-    "value": "第三季占 1–9 月 44%",
+    "value": "第三季占 1 至 9 月 44%",
     "summary": "72% 集中在中部與 Bajío，83% 以曳引車為目標，73% 發生於行駛途中。",
     "site": "T21",
     "url": "https://t21.com.mx/durante-el-tercer-trimestre-se-intensifico-el-robo-de-electronicos-en-mexico/",
@@ -284,7 +286,8 @@
       "scope": "California, United States",
       "title": "TechBang: escort vehicle hijackings in California and seizure of stolen goods",
       "value": "More than US$2 million recovered",
-      "summary": "Traditional Chinese report: after two escort vehicles were rammed, the trucks and drivers went missing. The recovered goods include Meta server switches worth US$550,000."
+      "summary": "Traditional Chinese report: after two escort vehicles were rammed, the trucks and drivers went missing. The recovered goods include Meta server switches worth US$550,000.",
+      "site": "TechBang"
     }
   },
   {
@@ -428,7 +431,8 @@
       "scope": "United States",
       "title": "Washington Post: thieves steal millions of dollars in computer hardware",
       "value": "US$725 million in U.S. losses in 2025",
-      "summary": "(Syndicated on Yahoo) The number of incidents was flat at about 3,600. TAPA's Cornell estimates actual losses are 10 to 15 times the official statistics."
+      "summary": "(Syndicated on Yahoo) The number of incidents was flat at about 3,600. TAPA's Cornell estimates actual losses are 10 to 15 times the official statistics.",
+      "site": "The Washington Post (via Yahoo)"
     }
   },
   {
