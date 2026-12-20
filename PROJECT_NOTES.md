@@ -107,7 +107,7 @@ The suite checks both languages for runtime errors, failed local requests, overf
 
 ## v2.0 Phase 1 · Modern Intelligence
 
-- **Branch and status** · `feature/v2-modern-intelligence`, pending review and approval.
+- **Branch and status** · `feature/v2-modern-intelligence` (`4e82228`) merged into `main` with `--no-ff` (merge `86203dc`) on 2026-12-20 after Gary approved going live; v2.0 Phase 1 is merged and live on `main` (2026-12-20). Phase 2 not started.
 - **Design** · The 70% business intelligence and 30% editorial dashboard retains the navy header, light slate canvas, white modules, lightweight Inter, and tabular figures. At 960px and above, the 12-column Bento Grid pairs the monthly chart with the type distribution (7/5) and the US map with state ranking and selection (8/4). Modules stack in DOM and keyboard order on mobile.
 - **Section navigation** · Overview, Trends, Geography, Incidents and Insights have stable bilingual anchor links. IntersectionObserver and scroll position track the active section, including the top and bottom boundaries. The desktop bar sticks at the top, and mobile pills scroll horizontally within the navigation. Section jumps honor reduced-motion preferences.
 - **Filter state** · `window.__AICARGO_STATE__.filterStore` holds `q`, `type`, `month` and `state`. It exposes `getState()`, `setFilters(patch)`, `reset()`, `subscribe(fn)`, `hasActiveFilters()`, `toSearchParams()` and `fromSearchParams(params)`. Controls, chart and map share one state. Subscribers keep the URL and rendered results in sync. The result count counts all matches across pages. Both the result bar and the empty state can clear all filters.
@@ -116,7 +116,7 @@ The suite checks both languages for runtime errors, failed local requests, overf
 
 ### v2.0 Phase 1 Verification & Token Usage (2026-12-20)
 
-- Branch: `feature/v2-modern-intelligence` (based on `main` `f595d10`, local only, pending review and Gary's approval).
+- Branch: `feature/v2-modern-intelligence` (based on `main` `f595d10`). Merged into `main` on 2026-12-20 (merge `86203dc`) after Gary approved going live, and live.
 - Codex (`gpt-6.2-sol`, `medium`): **132,380** non-cached input + output tokens (input: 2,679,419, cached input: 2,568,120, output: 21,081; total including cached: 2,700,500). Within 150,000 stop-loss limit. Claude Code: **0%**.
 - Playwright (`npx playwright test --workers=1` across `chromium-desktop`, `webkit-iphone`, `chromium-small`, `webkit-small`): **100 passed, 0 failed, 8 viewport-specific skipped** (all 50 unchanged legacy tests in `tests/site.spec.mjs` passed; 50 new Phase 1 tests in `tests/v2-phase1.spec.mjs` passed).
 - `data/` untouched (`git diff main -- data/` empty); `og-image.png` unchanged; no images generated.
