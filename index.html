@@ -57,13 +57,36 @@
       <p class="panel">此頁需要 JavaScript 才能載入 JSON 資料。請啟用 JavaScript 後重新整理。 This page needs JavaScript to load its data. Please enable JavaScript and reload.</p>
     </div>
   </noscript>
-  <main id="main" class="wrap" tabindex="-1" hidden>
+  <nav id="section-nav" class="section-nav" aria-label="頁面章節" data-i18n-aria="sectionNav" hidden>
+    <div class="wrap section-nav-links">
+      <a href="#sec-overview" class="is-active" aria-current="true" data-i18n="secOverview">概覽</a>
+      <a href="#sec-trends" data-i18n="secTrends">趨勢</a>
+      <a href="#sec-geography" data-i18n="secGeography">地理分布</a>
+      <a href="#sec-incidents" data-i18n="secIncidents">事故紀錄</a>
+      <a href="#sec-insights" data-i18n="secInsights">產業洞察</a>
+    </div>
+  </nav>
+  <main id="main" class="wrap bento-grid" tabindex="-1" hidden>
     <section class="metrics-section" aria-label="指標" data-i18n-aria="metricsAria">
-      <div id="metrics" class="metrics"></div>
+      <div id="sec-overview" class="bento-anchor overview-bento">
+        <div id="metrics" class="metrics"></div>
+        <section id="update-summary" class="panel update-summary-card" aria-labelledby="h-update-summary">
+          <h3 id="h-update-summary" class="panel-title" data-i18n="updateSummary">資料更新摘要</h3>
+          <p class="update-date"><span data-i18n="dataUpdated">最近資料更新：</span><time id="update-date"></time></p>
+          <dl class="update-counts">
+            <div><dt data-i18n="metricIncidents">已收錄事故</dt><dd id="update-incidents"></dd></div>
+            <div><dt data-i18n="recordedReports">產業報告</dt><dd id="update-reports"></dd></div>
+          </dl>
+          <p class="update-latest">
+            <strong data-i18n="latestRecorded">最新收錄事故</strong>
+            <span id="update-latest"></span>
+          </p>
+        </section>
+      </div>
     </section>
 
     <div class="zone-head zone-incidents">
-      <p class="zone-title" data-i18n="zoneIncidents">事故紀實</p>
+      <h2 class="section-heading" data-i18n="zoneIncidents">事故紀實</h2>
       <p class="zone-desc" data-i18n="zoneIncidentsDesc">逐筆收錄的實際運輸事故，可依類型、州別、月份與關鍵字篩選。</p>
     </div>
 
@@ -72,58 +95,72 @@
     </section>
 
     <section class="panel" aria-labelledby="h-latest">
-      <h2 id="h-latest" data-i18n="hLatest">最新事故</h2>
+      <h3 class="panel-title" id="h-latest" data-i18n="hLatest">最新事故</h3>
       <div id="ticker"></div>
     </section>
 
-    <section class="panel" id="map-panel" aria-labelledby="h-map">
-      <h2 id="h-map" data-i18n="hMap">美國事故地圖</h2>
-      <p id="map-status" class="note" hidden></p>
-      <div id="map-canvas" class="map-canvas"></div>
-      <div id="map-legend" class="map-legend"></div>
-      <div id="map-unmapped" class="map-unmapped"></div>
-      <div id="map-rank" class="chips map-rank" role="toolbar" aria-label="依州別選取事故" data-i18n-aria="mapRankAria"></div>
-      <div id="map-selected" class="map-selected" aria-live="polite"></div>
-      <ul id="map-sr" class="sr-only"></ul>
+    <section class="panel map-panel-bento" id="map-panel" aria-labelledby="h-map">
+      <div id="sec-geography" class="bento-anchor bento-grid map-bento">
+        <section class="map-subpanel bento-span-8" aria-labelledby="h-map">
+          <h3 class="panel-title" id="h-map" data-i18n="hMap">美國事故地圖</h3>
+          <p id="map-status" class="note" hidden></p>
+          <div id="map-canvas" class="map-canvas"></div>
+          <div id="map-legend" class="map-legend"></div>
+          <div id="map-unmapped" class="map-unmapped"></div>
+          <ul id="map-sr" class="sr-only"></ul>
+        </section>
+        <section class="state-panel bento-span-4" aria-labelledby="h-state-rank">
+          <h3 id="h-state-rank" class="panel-title" data-i18n="stateBreakdown">州別排名</h3>
+          <p id="state-rank-empty" class="note" data-i18n="mapEmpty" hidden>目前沒有可標示在地圖上的事故。</p>
+          <div id="map-rank" class="chips map-rank" role="toolbar" aria-label="依州別選取事故" data-i18n-aria="mapRankAria"></div>
+          <div id="map-selected" class="map-selected" aria-live="polite"></div>
+        </section>
+      </div>
     </section>
 
-    <section class="panel" aria-labelledby="h-month">
-      <h2 id="h-month" data-i18n="hMonth">每月事故件數</h2>
-      <div id="month-chart"></div>
-      <p id="month-note" class="note"></p>
+    <section class="panel bento-span-7" aria-labelledby="h-month">
+      <div id="sec-trends" class="bento-anchor">
+        <h3 class="panel-title" id="h-month" data-i18n="hMonth">每月事故件數</h3>
+        <div id="month-chart"></div>
+        <p id="month-note" class="note"></p>
+      </div>
     </section>
 
-    <section class="panel" aria-labelledby="h-types">
-      <h2 id="h-types" data-i18n="hTypes">類型分布</h2>
+    <section class="panel bento-span-5" aria-labelledby="h-types">
+      <h3 class="panel-title" id="h-types" data-i18n="hTypes">類型分布</h3>
       <div id="type-bars"></div>
     </section>
 
     <section class="panel" aria-labelledby="h-list">
-      <h2 id="h-list" data-i18n="hList">事故明細</h2>
-      <div id="incident-cards" class="incident-cards"></div>
-      <button type="button" class="show-more" aria-controls="incident-cards" hidden></button>
-      <p class="note" data-i18n="listNote">金額以原始報導為準，多為美元；日期標示「約」或月份者，代表來源未公布確切日期。</p>
+      <div id="sec-incidents" class="bento-anchor">
+        <h3 class="panel-title" id="h-list" data-i18n="hList">事故明細</h3>
+        <div id="incident-cards" class="incident-cards"></div>
+        <button type="button" class="show-more" aria-controls="incident-cards" hidden></button>
+        <p class="note" data-i18n="listNote">金額以原始報導為準，多為美元；日期標示「約」或月份者，代表來源未公布確切日期。</p>
+      </div>
     </section>
 
     <div class="zone-head zone-intel">
-      <p class="zone-title" data-i18n="zoneIntel">產業動態與市場趨勢</p>
-      <p class="zone-desc" data-i18n="zoneIntelDesc">產業報告、媒體調查與保險市場動態，不計入上方事故件數。</p>
+      <div id="sec-insights" class="bento-anchor">
+        <h2 id="h-insights" class="section-heading" data-i18n="secInsights">產業洞察</h2>
+        <p class="zone-desc" data-i18n="zoneIntelDesc">產業報告、媒體調查與保險市場動態，不計入上方事故件數。</p>
+      </div>
     </div>
 
     <section class="panel panel-intel callout" aria-labelledby="h-trends">
-      <h2 id="h-trends" data-i18n="hTrends">重點趨勢</h2>
+      <h3 class="panel-title" id="h-trends" data-i18n="hTrends">重點趨勢</h3>
       <ol id="trends" class="trends"></ol>
     </section>
 
     <section class="panel panel-intel" aria-labelledby="h-reports">
-      <h2 id="h-reports" data-i18n="hReports">產業報告與保險市場動態</h2>
+      <h3 class="panel-title" id="h-reports" data-i18n="hReports">產業報告與保險市場動態</h3>
       <div id="report-seg" class="chips" role="toolbar" aria-label="依類別篩選報告" data-i18n-aria="kindFilterAria"></div>
       <div id="report-cards" class="report-grid"></div>
       <button type="button" class="show-more" aria-controls="report-cards" hidden></button>
     </section>
 
     <section class="panel panel-intel" aria-labelledby="h-extra">
-      <h2 id="h-extra" tabindex="-1" data-i18n="hExtra">延伸閱讀</h2>
+      <h3 class="panel-title" id="h-extra" tabindex="-1" data-i18n="hExtra">延伸閱讀</h3>
       <div id="extra-links" class="link-grid"></div>
     </section>
   </main>

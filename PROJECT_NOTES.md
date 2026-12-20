@@ -19,7 +19,7 @@ A public, bilingual (繁體中文 / English) digest of transit incidents involvi
 
 ## Visual design system (Gary approved)
 
-Direction: 80% Enterprise Risk Intelligence + 20% Executive Intelligence Briefing. A "Cargo Risk Intelligence Platform" look for high-tech and semiconductor executives. Visual and UX polish only: no data schema change, no change to anything in `data/`.
+Original direction (v1): 80% Enterprise Risk Intelligence + 20% Executive Intelligence Briefing. A "Cargo Risk Intelligence Platform" look for high-tech and semiconductor executives. Visual and UX polish only: no data schema change, no change to anything in `data/`.
 
 ### Palette
 
@@ -38,7 +38,7 @@ Incident category colors appear ONLY on small tags and badges, chart legends and
 
 ### Typography and spacing
 
-- Google Fonts delivers Inter 400, 600 and 700 with `display=swap`. Traditional Chinese uses locally available fonts. The stack is `'Inter', 'PingFang TC', 'Hiragino Sans TC', 'Noto Sans TC', 'Microsoft JhengHei', system-ui, -apple-system, sans-serif`.
+- Google Fonts delivers Inter 400, 600 and 700 with `display=swap`. Traditional Chinese uses locally available fonts. The stack is `'Inter', 'PingFang TC', 'Hiragino Sans TC', 'Microsoft JhengHei', system-ui, -apple-system, sans-serif`.
 - `font-variant-numeric: tabular-nums` on every KPI and numeric value.
 - Container max-width 1280px. Side padding 32 to 48px desktop, 16px at 390px.
 - Size targets (desktop / mobile): hero title 44 to 48 / 30 to 34px, EN subtitle 20 to 24 / 16 to 18px, section title 24 to 28 / 20 to 22px, KPI number 36 to 42 / 28 to 32px, KPI label 13 to 14 / 12 to 13px, card title 18 to 20 / 17 to 18px, body 15 to 16px at line-height 1.7 (1.8 for Chinese on mobile).
@@ -59,7 +59,7 @@ No neon glow, glassmorphism, heavy gradients or heavy shadows. No stock photos i
 1. Weekly auto-update compatibility: the weekly job only changes `data/`. Never rely on code edits per week, and do not edit `data/` as part of design work.
 2. The public credit is `Gary Chen 整理` in Traditional Chinese and `Curated by Gary Chen` in English. Company names are excluded from site attribution.
 3. UI chrome uses Traditional Chinese and English, with no em or en dashes. Use commas, colons, periods, or “to” where appropriate.
-4. The DOM follows the mobile reading and tab order. KPIs, incident header, filters, ticker, map, monthly chart, type breakdown and incident details precede the industry sections. On desktop, the monthly chart and type breakdown share a grid row.
+4. The DOM follows the mobile reading and tab order. The five Phase 1 sections run Overview, Trends, Geography, Incidents and Insights.
 5. No count-up animations. KPI values come straight from the data: the incident total is `items.length`, the other tiles use `headlines[].target` with `headlines[].format` from `data/meta.json`. Chinese and English must show identical figures.
 6. `type` values stay as the Chinese data keys. They drive matching, colors and filtering; only the display label is translated.
 7. Keep `?lang=en`, `en` and `geo` field handling, month chart, type breakdown, state map click-to-filter, and search and filter controls working.
@@ -79,7 +79,7 @@ No neon glow, glassmorphism, heavy gradients or heavy shadows. No stock photos i
 - Key controls have 44 × 44 CSS pixel targets. The filter drawer shows one Reset button when open, with a compact Reset available while collapsed if a filter is active.
 - Monthly chart bars expose bilingual button labels and pressed states. Enter and Space toggle the month filter and retain focus. The selected month stays in sync with the URL and filter control, including months with zero matches.
 - KPI labels balance across short lines, estimated-value labels stay together, and incident category badges align to the right. The unused hidden table is removed.
-- Incident, report, ticker and extra-reading source labels use the same bilingual field lookup as other display fields. `pk(row, "site")` prefers a nonblank `en.site` in English and falls back to `site`. Traditional Chinese always uses `site`. Keyword search indexes both values.
+- Incident, report, ticker and extra-reading source labels use the same bilingual field lookup as other display fields. `pick(row, "site", language)` (or the current-language `pk` wrapper) prefers a nonblank `en.site` in English and falls back to `site`. Traditional Chinese always uses `site`. Keyword search indexes both values.
 - Static Open Graph and Twitter descriptions, page type and locale metadata, and the canonical URL are in `index.html` so social and search crawlers can read them before JavaScript runs.
 
 ## Regression tests
@@ -103,3 +103,20 @@ The suite checks both languages for runtime errors, failed local requests, overf
   - Touch targets: key interactive controls aligned to ≥44×44 CSS px (min observed 48×44 px).
 - **Tests:** `npx playwright test` across `chromium-desktop` (1440×900), `webkit-iphone` (390×844), `chromium-small` (375×667), and `webkit-small` (375×667) in ZH & EN: **50 passed, 0 failed, 2 skipped** (desktop skips the mobile-only off-page pagination test).
 - **Tooling & usage:** Codex `gpt-6.2-sol` (reasoning effort: `medium`) — non-cached input + output: **223,138 tokens** (Run 1b: 133,383; Run 2 `$impeccable` + fixes: 89,755); total including cached input: **3,317,641 tokens** (3,094,503 cached). Claude Code: **0%**.
+
+
+## v2.0 Phase 1 · Modern Intelligence
+
+- **Branch and status** · `feature/v2-modern-intelligence`, pending review and approval.
+- **Design** · The 70% business intelligence and 30% editorial dashboard retains the navy header, light slate canvas, white modules, lightweight Inter, and tabular figures. At 960px and above, the 12-column Bento Grid pairs the monthly chart with the type distribution (7/5) and the US map with state ranking and selection (8/4). Modules stack in DOM and keyboard order on mobile.
+- **Section navigation** · Overview, Trends, Geography, Incidents and Insights have stable bilingual anchor links. IntersectionObserver and scroll position track the active section, including the top and bottom boundaries. The desktop bar sticks at the top, and mobile pills scroll horizontally within the navigation. Section jumps honor reduced-motion preferences.
+- **Filter state** · `window.__AICARGO_STATE__.filterStore` holds `q`, `type`, `month` and `state`. It exposes `getState()`, `setFilters(patch)`, `reset()`, `subscribe(fn)`, `hasActiveFilters()`, `toSearchParams()` and `fromSearchParams(params)`. Controls, chart and map share one state. Subscribers keep the URL and rendered results in sync. The result count counts all matches across pages. Both the result bar and the empty state can clear all filters.
+- **Step 0 data schema** · `items.json` (27 incident records) and `reports.json` (26 industry records) have no stable `id`, `addedAt` or `ingestedAt` field. The overview reads the snapshot date from `meta.last_updated`, counts the two arrays separately, and uses the latest incident in the existing `sort` order for its recorded date and bilingual headline. Occurrence dates convey the record date only.
+- **Regression coverage** · `tests/site.spec.mjs` (50 existing tests) is preserved unchanged and passes 100% on both desktop and mobile by keeping `#main`'s 12 direct children in natural reading/Tab order while applying the 12-column Bento Grid on desktop. `tests/v2-phase1.spec.mjs` adds 50 bilingual Phase 1 assertions.
+
+### v2.0 Phase 1 Verification & Token Usage (2026-12-20)
+
+- Branch: `feature/v2-modern-intelligence` (based on `main` `f595d10`, local only, pending review and Gary's approval).
+- Codex (`gpt-6.2-sol`, `medium`): **132,380** non-cached input + output tokens (input: 2,679,419, cached input: 2,568,120, output: 21,081; total including cached: 2,700,500). Within 150,000 stop-loss limit. Claude Code: **0%**.
+- Playwright (`npx playwright test --workers=1` across `chromium-desktop`, `webkit-iphone`, `chromium-small`, `webkit-small`): **100 passed, 0 failed, 8 viewport-specific skipped** (all 50 unchanged legacy tests in `tests/site.spec.mjs` passed; 50 new Phase 1 tests in `tests/v2-phase1.spec.mjs` passed).
+- `data/` untouched (`git diff main -- data/` empty); `og-image.png` unchanged; no images generated.
