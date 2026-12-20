@@ -1304,10 +1304,8 @@ html[lang="en"] .type-row { grid-template-columns: 10.5em minmax(0, 1fr) auto; }
 .chart-month-picker { display: none; }
 
 @media (pointer: coarse) {
-  /* Touch uses the month picker and state controls. SVG targets retain keyboard support. */
+  /* Keep the larger month picker available alongside direct chart and map taps. */
   .chart-month-picker { display: flex; margin-top: 8px; }
-  .month-bar,
-  .map-state,
   .map-mark circle { pointer-events: none; }
 }
 
@@ -1643,4 +1641,68 @@ html[lang="en"] .type-row { grid-template-columns: 10.5em minmax(0, 1fr) auto; }
 
 @media (min-width: 960px) {
   main.wrap.bento-grid:not([hidden]) { gap: 20px; }
+}
+
+/* Phase 2 interactive selectors and briefing utilities */
+.type-row {
+  width: 100%;
+  min-height: 44px;
+  margin-top: 4px;
+  padding: 7px 10px;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  background: transparent;
+  text-align: left;
+  font-family: inherit;
+  cursor: pointer;
+  transition: background 160ms ease, border-color 160ms ease;
+}
+.type-row:hover { background: var(--tint); }
+.type-row.is-active { background: #eff6ff; border-color: var(--accent); }
+.type-row.is-active .type-name { color: var(--navy); font-weight: 700; }
+.bar-fill { display: block; }
+
+#active-filters:not([hidden]) { display: flex; flex-wrap: wrap; gap: 6px; max-width: 100%; }
+.active-chip {
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  text-align: left;
+  background: #eff6ff;
+  border-color: #c5d7f4;
+}
+.update-added { margin: 10px 0 0; color: var(--muted-strong); font-size: .875rem; }
+#print-brief-btn { margin-top: 12px; }
+.copy-link-btn { border-radius: 8px; padding-inline: 12px; }
+.incident-card.is-deep-linked { border-color: var(--accent); outline: 2px solid var(--accent); }
+
+#print-brief-header, #print-continuation, .print-url { display: none; }
+
+@media print {
+  @page { margin: 16mm; }
+  html, body, .site-footer { background: white; color: #0b172a; }
+  body { font-size: 10pt; }
+  .wrap { width: 100%; max-width: none; padding: 0; }
+  #print-brief-header, #print-continuation, main.wrap.bento-grid:not([hidden]),
+  #incident-cards, .print-url { display: block; }
+  #print-brief-header { border-bottom: 2pt solid #142c4c; padding-bottom: 8pt; overflow-wrap: anywhere; }
+  #print-brief-header h1 { color: #142c4c; margin: 0 0 6pt; font-size: 20pt; }
+  #print-brief-header p { margin: 2pt 0; }
+  .site-header, #section-nav, #main > :not([aria-labelledby="h-list"]), #filter-panel,
+  #print-brief-btn, .lang-switch, .copy-link-btn, .summary-toggle, .show-more, .ticker-controls,
+  button, .footer-top, .skip { display: none !important; }
+  .panel, .metric, .incident-card, .report-card { break-inside: avoid; page-break-inside: avoid; }
+  #main > .panel { margin: 10pt 0; padding: 0; border: 0; box-shadow: none; }
+  .incident-card {
+    display: block; margin: 0 0 9pt; padding: 8pt 0; border: 0;
+    border-bottom: 1px solid #bac4d0; border-radius: 0; box-shadow: none; outline: 0;
+  }
+  .incident-card .card-summary, .incident-card:not(.summary-expanded) .card-summary {
+    -webkit-line-clamp: unset; display: block; overflow: visible; font-size: 10pt; line-height: 1.45;
+  }
+  .card-footer { display: block; padding: 4pt 0 0; }
+  .card-footer a { min-height: 0; color: #142c4c; }
+  .print-url { font-size: 9pt; overflow-wrap: anywhere; }
+  .site-footer { margin: 10pt 0 0; padding: 0; }
+  #disclaimer { display: block; margin: 0; padding: 0; border-color: #bac4d0; }
+  #disclaimer :is(h2,h3,p) { color: #142c4c; }
 }
