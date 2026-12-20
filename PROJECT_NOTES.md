@@ -92,6 +92,7 @@ The suite checks both languages for runtime errors, failed local requests, overf
 
 - The 12/19 v1 redesign went live on `main` at `2d2c59d`.
 - On 2026-12-20, PR #13 (`fix/data-en-sources-and-dashes`, `42efb1c`, merge `bb99c5a`) and the mobile UX and polish changes (`fix/mobile-ux-and-polish`, `116ba52`, merge `ca2f987`) were both merged into `main` after Gary approved going live, and are live.
+- On 2026-12-20, v2.1 Phase 2 Interactive Intelligence (`feature/v2-interactive-intelligence`, `8ee1a8b`, merge `03a2399`) was merged into `main` after Gary approved going live, and is live.
 
 ## v1.1 Polish & Mobile UX Upgrade (`fix/mobile-ux-and-polish`)
 
@@ -123,7 +124,7 @@ The suite checks both languages for runtime errors, failed local requests, overf
 
 ## v2.1 Phase 2 · Interactive Intelligence
 
-**Status** · Implemented and verified on `feature/v2-interactive-intelligence` (based on `origin/main` `e1b5d71`, including PR #14), pending review and Gary's approval to merge.
+**Status** · Branch `feature/v2-interactive-intelligence` (`8ee1a8b`, based on `origin/main` `e1b5d71`, including PR #14) merged into `main` with `--no-ff` (merge `03a2399`) on 2026-12-20 after Gary approved going live; v2.1 Phase 2 merged and live on `main` (2026-12-20). `data/` untouched.
 
 - **Cross-filtering.** The month chart, type distribution, map and state ranking all write to the existing filter store. Each selector counts matches while ignoring its own dimension. Native type and ranking buttons expose their pressed state and support Enter and Space. The active-filter region reuses the result bar’s Clear All action and gives each dimension its own removal button.
 - **Shared views.** The store validates incoming query parameters and serializes active filters with `history.replaceState`. Type values retain the original data keys. Copy Link uses the stable incident ID and the current English language parameter when applicable. Opening an incident URL keeps compatible filters, resets conflicting ones, reveals its mobile page, expands the summary and focuses the card. Changing filters clears the incident parameter.
