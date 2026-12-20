@@ -34,6 +34,20 @@
 
   const I18N = {
     zh: {
+      sectionNav: "頁面章節",
+      secOverview: "概覽",
+      secTrends: "趨勢",
+      secGeography: "地理分布",
+      secIncidents: "事故紀錄",
+      secInsights: "產業洞察",
+      updateSummary: "資料更新摘要",
+      dataUpdated: "最近資料更新：",
+      recordedReports: "產業報告",
+      latestRecorded: "最新收錄事故",
+      stateBreakdown: "州別排名",
+      filterResultCount: (shown, total) => `顯示 ${shown} / ${total} 筆事故`,
+      clearFilters: "清除全部篩選",
+      emptyFiltered: "沒有符合篩選條件的事故。",
       htmlLang: "zh-Hant",
       title: "AI 貨損紀實",
       subtitle: "AI Cargo Loss Ledger",
@@ -139,6 +153,20 @@
       fmtDate: (s) => s,
     },
     en: {
+      sectionNav: "Page sections",
+      secOverview: "Overview",
+      secTrends: "Trends",
+      secGeography: "Geography",
+      secIncidents: "Incidents",
+      secInsights: "Insights",
+      updateSummary: "Data update summary",
+      dataUpdated: "Last data update: ",
+      recordedReports: "Industry reports",
+      latestRecorded: "Latest recorded incident",
+      stateBreakdown: "State ranking",
+      filterResultCount: (shown, total) => `Showing ${shown} of ${total} incidents`,
+      clearFilters: "Clear all filters",
+      emptyFiltered: "No incidents match the selected filters.",
       htmlLang: "en",
       title: "AI Cargo Loss Ledger",
       // The English subtitle carries the tagline, so the Chinese tagline line stays empty (hidden by CSS).
@@ -255,7 +283,7 @@
     },
   };
 
-  const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
 
   // ---- language state -------------------------------------------------------
   function readStoredLang() {
@@ -335,7 +363,7 @@
     try {
       const url = new URL(window.location.href);
       url.searchParams.set("lang", lang);
-      applyFilterParams(url.searchParams);
+      filterStore?.toSearchParams(url.searchParams);
       window.history.replaceState(null, "", url.pathname + url.search + url.hash);
     } catch (e) {
       /* ignore */
@@ -499,14 +527,11 @@
   // q: trimmed keyword. Metrics, trends, reports, extra links and the header summary ignore these.
   const DEFAULT_FILTERS = { type: ALL, state: "", month: "", q: "" };
   const Q_MAX = 200;
-  let filters = { ...DEFAULT_FILTERS };
+  let filterStore;
   let chartYear = ""; // month chart year, kept across filter changes
   let fbar = null; // refs to the built filter bar controls
   let searchTimer = 0;
   const haystacks = new WeakMap();
-
-  const filtersActive = () =>
-    filters.type !== ALL || filters.state !== "" || filters.month !== "" || filters.q !== "";
 
   function itemStateCodes(item) {
     const g = mappedGeo(item);
@@ -532,7 +557,7 @@
 
   // `skip` names one dimension to ignore, used for cascade counts and for views that are
   // also selectors (month chart ignores month, map ignores state).
-  function itemMatchesFilters(item, skip) {
+  function itemMatchesFilters(item, filters, skip) {
     if (skip !== "type" && filters.type !== ALL && item.type !== filters.type) return false;
     if (skip !== "state" && filters.state) {
       if (filters.state === "unmapped") {
@@ -553,7 +578,8 @@
   }
 
   function filteredIncidentList(skip) {
-    return state.items.filter((item) => itemMatchesFilters(item, skip));
+    const filters = filterStore.getState();
+    return state.items.filter((item) => itemMatchesFilters(item, filters, skip));
   }
 
   function stateCodesInData() {
@@ -566,75 +592,72 @@
     return [...new Set(state.items.map((item) => monthKey(item.month)).filter(Boolean))].sort();
   }
 
-  function readFiltersFromUrl() {
-    const next = { ...DEFAULT_FILTERS };
-    try {
-      const p = new URLSearchParams(window.location.search);
-      const type = p.get("type");
-      if (TYPE_ORDER.includes(type)) next.type = type;
-      const st = (p.get("state") || "").trim();
-      if (st.toLowerCase() === "unmapped") next.state = "unmapped";
-      else if (stateCodesInData().includes(st.toUpperCase())) next.state = st.toUpperCase();
-      const month = (p.get("month") || "").trim();
-      if (month === "undated" ||
-          (/^\d{4}-(0[1-9]|1[0-2])$/.test(month) && yearsInData(state.items).includes(month.slice(0, 4)))) {
-        next.month = month;
-      }
-      next.q = (p.get("q") || "").trim().slice(0, Q_MAX);
-    } catch (e) {
-      /* fall back to defaults */
-    }
-    filters = next;
-    if (monthKey(filters.month)) chartYear = filters.month.slice(0, 4);
-  }
+  function createFilterStore() {
+    const keys = Object.keys(DEFAULT_FILTERS);
+    const states = new Set(stateCodesInData());
+    const years = new Set(yearsInData(state.items));
+    const subscribers = new Set();
+    let filters = Object.freeze({ ...DEFAULT_FILTERS });
 
-  function applyFilterParams(params) {
-    const set = (key, value) => (value ? params.set(key, value) : params.delete(key));
-    set("type", filters.type !== ALL ? filters.type : "");
-    set("state", filters.state);
-    set("month", filters.month);
-    set("q", filters.q);
+    function setFilters(patch) {
+      const { type, state, month, q } = { ...filters, ...patch };
+      const cleanedState = String(state || "").trim().toUpperCase();
+      const cleanedMonth = String(month || "").trim();
+      const validMonth = /^\d{4}-(0[1-9]|1[0-2])$/.test(cleanedMonth) && years.has(cleanedMonth.slice(0, 4));
+      const next = {
+        type: TYPE_ORDER.includes(type) ? type : ALL,
+        state: cleanedState === "UNMAPPED" ? "unmapped" : states.has(cleanedState) ? cleanedState : "",
+        month: cleanedMonth === "undated" || validMonth ? cleanedMonth : "",
+        q: String(q || "").trim().slice(0, Q_MAX),
+      };
+      if (keys.every((key) => next[key] === filters[key])) return;
+      const previous = filters;
+      filters = Object.freeze(next);
+      for (const notify of subscribers) notify(next, previous);
+    }
+
+    return Object.freeze({
+      getState: () => filters,
+      setFilters,
+      reset() {
+        window.clearTimeout(searchTimer);
+        searchTimer = 0;
+        setFilters(DEFAULT_FILTERS);
+        if (fbar) fbar.input.value = "";
+      },
+      subscribe(fn) {
+        subscribers.add(fn);
+        return () => subscribers.delete(fn);
+      },
+      hasActiveFilters: () => keys.some((key) => filters[key] !== DEFAULT_FILTERS[key]),
+      toSearchParams(params = new URLSearchParams()) {
+        for (const key of keys) {
+          if (filters[key] === DEFAULT_FILTERS[key]) params.delete(key);
+          else params.set(key, filters[key]);
+        }
+        return params;
+      },
+      fromSearchParams(params) {
+        setFilters(Object.fromEntries(keys.map((key) => [key, params.get(key) ?? DEFAULT_FILTERS[key]])));
+      },
+    });
   }
 
   function writeUrl() {
     try {
       const url = new URL(window.location.href);
-      applyFilterParams(url.searchParams);
+      filterStore.toSearchParams(url.searchParams);
       window.history.replaceState(null, "", url.pathname + url.search + url.hash);
     } catch (e) {
       /* ignore */
     }
   }
 
-  // Re-renders only filter-dependent views. renderAll is never called from here, so metrics,
-  // trends, reports, extra links and the header summary keep using the full data.
-  function setFilters(patch) {
-    const next = { ...filters, ...patch };
-    if (!TYPE_ORDER.includes(next.type)) next.type = ALL;
-    next.q = String(next.q || "").trim().slice(0, Q_MAX);
-    if (next.type === filters.type && next.state === filters.state && next.month === filters.month && next.q === filters.q) {
-      return;
-    }
-    filters = next;
-    if (patch.month && monthKey(patch.month)) chartYear = patch.month.slice(0, 4);
-    writeUrl();
-    renderFilteredViews();
-  }
-
-  function resetFilters() {
-    window.clearTimeout(searchTimer);
-    searchTimer = 0;
-    setFilters(DEFAULT_FILTERS);
-    // setFilters returns early when already at defaults; still clear a half typed box.
-    if (fbar && fbar.input.value !== "") fbar.input.value = "";
-  }
-
-  // Apply a debounced keyword that has not fired yet (used before the bar is rebuilt).
   function flushSearch() {
     if (!searchTimer) return;
     window.clearTimeout(searchTimer);
     searchTimer = 0;
-    if (fbar) filters = { ...filters, q: fbar.input.value.trim().slice(0, Q_MAX) };
+    filterStore.setFilters({ q: fbar.input.value });
   }
 
   function stateLabel(code) {
@@ -692,7 +715,7 @@
       button.className = "chip";
       const text = document.createTextNode("");
       button.append(text);
-      button.addEventListener("click", () => setFilters({ type: value }));
+      button.addEventListener("click", () => filterStore.setFilters({ type: value }));
       chipRow.append(button);
       fbar.chips.push({ value, button, text });
     }
@@ -704,7 +727,7 @@
     fbar.stateAll = makeOption(stateSelect, "");
     for (const code of stateCodesInData()) fbar.stateOpts[code] = makeOption(stateSelect, code);
     fbar.stateUnmapped = makeOption(stateSelect, "unmapped");
-    stateSelect.addEventListener("change", () => setFilters({ state: stateSelect.value }));
+    stateSelect.addEventListener("change", () => filterStore.setFilters({ state: stateSelect.value }));
 
     const monthSelect = document.createElement("select");
     monthSelect.id = "filter-month";
@@ -712,7 +735,7 @@
     for (const key of monthsInData()) fbar.monthOpts[key] = makeOption(monthSelect, key);
     fbar.monthUndated = makeOption(monthSelect, "undated");
     fbar.monthEmpty = document.createElement("option");
-    monthSelect.addEventListener("change", () => setFilters({ month: monthSelect.value }));
+    monthSelect.addEventListener("change", () => filterStore.setFilters({ month: monthSelect.value }));
 
     const input = document.createElement("input");
     input.type = "search";
@@ -725,25 +748,29 @@
       window.clearTimeout(searchTimer);
       searchTimer = window.setTimeout(() => {
         searchTimer = 0;
-        setFilters({ q: input.value });
+        filterStore.setFilters({ q: input.value });
       }, 200);
     });
     input.addEventListener("keydown", (event) => {
       if (event.key !== "Enter") return;
       window.clearTimeout(searchTimer);
       searchTimer = 0;
-      setFilters({ q: input.value });
+      filterStore.setFilters({ q: input.value });
     });
 
     const count = document.createElement("p");
+    count.id = "filter-result-count";
     count.className = "filter-count";
+    count.tabIndex = -1;
     count.setAttribute("role", "status");
+    const clear = createClearButton();
+    clear.id = "filter-clear-all";
     const reset = document.createElement("button");
     reset.type = "button";
     reset.className = "filter-reset";
     reset.textContent = L.filterReset;
-    reset.addEventListener("click", resetFilters);
-    const actions = makeField("filter-actions", count, reset);
+    reset.addEventListener("click", filterStore.reset);
+    const actions = makeField("filter-actions", reset);
 
     const controls = document.createElement("div");
     controls.className = "filter-controls";
@@ -769,19 +796,21 @@
     miniReset.type = "button";
     miniReset.className = "filter-reset filter-reset-mini";
     miniReset.textContent = L.filterReset;
-    miniReset.addEventListener("click", resetFilters);
+    miniReset.addEventListener("click", filterStore.reset);
     const toolbar = document.createElement("div");
     toolbar.className = "filter-toolbar";
     toolbar.append(toggle, miniReset);
 
-    host.append(toolbar, body);
-    Object.assign(fbar, { stateSelect, monthSelect, input, count, reset, toggle, miniReset });
+    const results = makeField("filter-results", count, clear);
+    host.append(toolbar, body, results);
+    Object.assign(fbar, { stateSelect, monthSelect, input, count, clear, reset, toggle, miniReset });
     setFilterOpen(filterOpen);
   }
 
   // Updates the built controls in place so focus and a half typed keyword survive.
-  function updateFilterBar() {
+  function updateFilterBar(shown) {
     if (!fbar) return;
+    const filters = filterStore.getState();
     const L = t();
     const byType = filteredIncidentList("type");
     for (const chip of fbar.chips) {
@@ -817,17 +846,30 @@
     }
     fbar.monthSelect.value = filters.month;
 
-    if (fbar.input.value.trim() !== filters.q) fbar.input.value = filters.q;
-    fbar.count.textContent = L.filterShown(filteredIncidentList().length);
-    fbar.reset.disabled = !filtersActive();
-    const active = filtersActive();
+    if (!searchTimer && fbar.input.value.trim() !== filters.q) fbar.input.value = filters.q;
+    fbar.count.textContent = L.filterResultCount(shown, state.items.length);
+    const active = filterStore.hasActiveFilters();
+    fbar.reset.disabled = !active;
+    fbar.clear.hidden = !active;
     fbar.toggle.textContent = active
-      ? `${L.filterToggle} · ${L.filterShown(filteredIncidentList().length)}`
+      ? `${L.filterToggle} · ${L.filterShown(shown)}`
       : L.filterToggle;
     fbar.miniReset.hidden = !active;
   }
 
   // ---- renderers ------------------------------------------------------------
+  function renderUpdateSummary(items, reports, meta) {
+    const updated = byId("update-date");
+    updated.dateTime = meta.last_updated || "";
+    updated.textContent = meta.last_updated || t().monthsUnknown;
+    byId("update-incidents").textContent = items.length;
+    byId("update-reports").textContent = reports.length;
+    const latest = bySortDesc(items)[0];
+    byId("update-latest").textContent = latest
+      ? [pk(latest, "date"), pk(latest, "cargo")].filter(Boolean).join(" · ")
+      : t().noIncidents;
+  }
+
   function renderMetrics(items, headlines) {
     const host = document.getElementById("metrics");
     const enHeads = lang === "en" && state.meta.en && Array.isArray(state.meta.en.headlines) ? state.meta.en.headlines : [];
@@ -875,7 +917,7 @@
     if (!items.length) {
       const empty = document.createElement("p");
       empty.className = "empty";
-      empty.textContent = filtersActive() ? t().noMatches : t().noIncidents;
+      empty.textContent = filterStore.hasActiveFilters() ? t().noMatches : t().noIncidents;
       ticker.append(empty);
       return;
     }
@@ -983,6 +1025,7 @@
   // `items` is the filtered list without the month dimension, so the other months stay
   // visible and clickable while one month is selected. Years come from the full data.
   function renderMonthChart(items) {
+    const filters = filterStore.getState();
     const years = yearsInData(state.items);
     if (!years.includes(chartYear)) chartYear = years[years.length - 1] || "";
     let year = chartYear;
@@ -1153,7 +1196,7 @@
         hit.setAttribute("fill", "transparent");
         g.append(hit);
         hit.setAttribute("class", "month-bar-hit");
-        const toggleMonth = () => setFilters({ month: selected ? "" : bucket.key });
+        const toggleMonth = () => filterStore.setFilters({ month: selected ? "" : bucket.key });
         g.addEventListener("mouseenter", () => setActive(i));
         g.addEventListener("focus", () => setActive(i));
         g.addEventListener("click", toggleMonth);
@@ -1213,7 +1256,7 @@
         select.add(new Option(selectedMonth, filters.month));
       }
       select.value = filters.month;
-      select.addEventListener("change", () => setFilters({ month: select.value }));
+      select.addEventListener("change", () => filterStore.setFilters({ month: select.value }));
       monthPicker.append(label, select);
       chartBody.append(legend, svg, monthPicker, detail);
       let last = data.findIndex((bucket) => !bucket.future);
@@ -1280,28 +1323,27 @@
     const card = document.createElement("article");
     card.className = "incident-card";
     card.tabIndex = -1;
-    // Metadata row: date on the left, category badge on the right.
-    const top = document.createElement("div");
-    top.className = "card-top";
+    const title = document.createElement("h3");
+    title.textContent = pick(item, "cargo", language);
+    const metadata = document.createElement("div");
+    metadata.className = "card-top";
     const date = document.createElement("span");
     date.className = "date-cell";
     if (item === latest) date.append(pulseDot("#2563EB"));
     date.append(document.createTextNode(pick(item, "date", language)));
-    top.append(date, tag(itemTypeName(item, language), color));
-    const title = document.createElement("h3");
-    title.textContent = pick(item, "cargo", language);
-    const place = document.createElement("p");
+    const place = document.createElement("span");
     place.className = "card-place";
     place.textContent = pick(item, "place", language);
-    const metric = document.createElement("div");
-    metric.className = "card-metric";
-    const metricLabel = document.createElement("span");
-    metricLabel.className = "card-metric-label";
-    metricLabel.textContent = L.valueLabel;
+    metadata.append(date);
+    if (place.textContent) metadata.append(place);
+    metadata.append(tag(itemTypeName(item, language), color));
     const value = document.createElement("span");
     value.className = "card-value";
     value.textContent = pick(item, "value", language);
-    metric.append(metricLabel, value);
+    if (value.textContent.trim()) {
+      value.setAttribute("aria-label", `${L.valueLabel}: ${value.textContent}`);
+      metadata.append(value);
+    }
     const summary = document.createElement("p");
     summary.className = "card-summary";
     summary.textContent = pick(item, "summary", language);
@@ -1319,7 +1361,10 @@
     setExpanded(false);
     const link = extLink(item.url, L.sourceLabel(pick(item, "site", language)));
     link.classList.add("card-link");
-    card.append(top, title, place, metric, summary, toggle, link);
+    const footer = document.createElement("footer");
+    footer.className = "card-footer";
+    footer.append(link, toggle);
+    card.append(title, metadata, summary, footer);
     return card;
   }
 
@@ -1351,26 +1396,38 @@
 
   let incidentPage;
 
+  function createClearButton() {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "filter-reset";
+    button.textContent = t().clearFilters;
+    button.addEventListener("click", () => {
+      filterStore.reset();
+      fbar.count.focus();
+    });
+    return button;
+  }
+
   function renderIncidents(list, latest) {
     const cards = byId("incident-cards");
     const reveal = renderCardPages(cards, list, INCIDENT_PAGE_SIZE, t().moreIncidents,
       (item) => createIncidentCard(item, lang, latest));
     incidentPage = { list, latest, reveal };
     if (list.length) return;
-    const empty = document.createElement("p");
-    empty.className = "empty";
-    empty.textContent = t().noMatches;
+    const active = filterStore.hasActiveFilters();
+    const empty = document.createElement("div");
+    empty.className = "empty-state";
+    const message = document.createElement("p");
+    message.textContent = active ? t().emptyFiltered : t().noIncidents;
+    empty.append(message);
+    if (active) empty.append(createClearButton());
     cards.append(empty);
   }
 
   function jumpToIncident(item) {
     // Commit a pending search before revealing the card, so it cannot disappear mid-scroll.
-    if (searchTimer) {
-      window.clearTimeout(searchTimer);
-      searchTimer = 0;
-      setFilters({ q: fbar.input.value });
-    }
-    if (!incidentPage.list.includes(item)) resetFilters();
+    flushSearch();
+    if (!incidentPage.list.includes(item)) filterStore.reset();
     const card = incidentPage.reveal(incidentPage.list.indexOf(item));
     if (!card) return;
     const toggle = card.querySelector(".summary-toggle");
@@ -1659,6 +1716,7 @@
       status.hidden = false;
       return;
     }
+    const filters = filterStore.getState();
     // The selected state is the shared state filter; "unmapped" selects nothing on the map.
     const selected = filters.state && geo.states[filters.state] ? filters.state : "";
 
@@ -1930,7 +1988,12 @@
       button.type = "button";
       button.className = "chip";
       button.setAttribute("aria-pressed", "false");
-      button.append(document.createTextNode(`${nameOf(code)} ${counts[code]}`));
+      const name = document.createElement("span");
+      name.textContent = nameOf(code);
+      const count = document.createElement("span");
+      count.className = "state-count";
+      count.textContent = counts[code];
+      button.append(name, document.createTextNode(" "), count);
       button.addEventListener("click", () => toggleState(code, "chip"));
       rank.append(button);
       chipFor[code] = button;
@@ -1988,16 +2051,16 @@
         selBox.append(grid);
       }
       if (scroll) {
-        selBox.scrollIntoView({ block: "nearest", behavior: reducedMotion ? "auto" : "smooth" });
+        selBox.scrollIntoView({ block: "nearest", behavior: reducedMotion.matches ? "auto" : "smooth" });
       }
     }
 
-    // Writes the shared state filter. The map is rebuilt by setFilters, so the next draw
+    // The shared filter rebuilds the map, so the next draw
     // is told to scroll to the selection and to put keyboard focus back on the control used.
     function toggleState(code, kind) {
       const clearing = code === selected;
       mapIntent = { scroll: !clearing, focus: kind ? { kind, code } : null };
-      setFilters({ state: clearing ? "" : code });
+      filterStore.setFilters({ state: clearing ? "" : code });
       // setFilters returns early when nothing changed, which would leave a stale intent.
       mapIntent = null;
     }
@@ -2021,6 +2084,7 @@
     const token = ++mapToken;
     const L = I18N[language];
     const status = byId("map-status");
+    const rankEmpty = byId("state-rank-empty");
     if (!status) return;
     const setStatus = (text) => {
       status.textContent = text;
@@ -2030,8 +2094,10 @@
     for (const id of ["map-canvas", "map-legend", "map-rank", "map-selected", "map-sr"]) {
       byId(id).replaceChildren();
     }
+    rankEmpty.hidden = true;
     if (!items.some(mappedGeo)) {
       setStatus(L.mapEmpty);
+      rankEmpty.hidden = false;
       return;
     }
     setStatus(L.mapLoading);
@@ -2053,8 +2119,9 @@
   // Views that follow the shared filters. Called by setFilters and by renderAll; it never
   // calls either of them. The map discards late fetches from a previous render.
   function renderFilteredViews() {
-    updateFilterBar();
+    const filters = filterStore.getState();
     const list = bySortDesc(filteredIncidentList());
+    updateFilterBar(list.length);
     // The pulse marker stays on the site-wide latest incident, not the latest match.
     const latest = bySortDesc(state.items.filter((item) => INCIDENT_TYPES.includes(item.type)))[0] || null;
     renderTicker(list.filter((item) => INCIDENT_TYPES.includes(item.type)).slice(0, 6));
@@ -2079,11 +2146,98 @@
     updated.textContent = t().fmtDate(meta.last_updated || "");
 
     renderMetrics(items, meta.headlines);
+    renderUpdateSummary(items, reports, meta);
     renderTrends(meta);
     buildFilterBar();
     renderFilteredViews();
     renderReports(reports);
     renderExtra(meta.extra_sources);
+  }
+
+  function setupSectionNav() {
+    const nav = byId("section-nav");
+    const links = [...nav.querySelectorAll("a")];
+    const sections = links.map((link) => byId(link.hash.slice(1)));
+    let active = -1;
+    let frame = 0;
+    let destination = null;
+
+    function activate(index) {
+      if (active === index) return;
+      active = index;
+      for (const [i, link] of links.entries()) {
+        link.classList.toggle("is-active", i === index);
+        if (i === index) link.setAttribute("aria-current", "true");
+        else link.removeAttribute("aria-current");
+      }
+      const link = links[index].getBoundingClientRect();
+      const bar = nav.getBoundingClientRect();
+      if (link.left < bar.left || link.right > bar.right) {
+        nav.scrollLeft += link.left - bar.left - (nav.clientWidth - link.width) / 2;
+      }
+    }
+
+    function sync() {
+      frame = 0;
+      const position = window.scrollY;
+      const atBottom = position + window.innerHeight >= document.documentElement.scrollHeight - 2;
+      if (destination) return;
+      if (position <= 2) return activate(0);
+      if (atBottom) return activate(sections.length - 1);
+      const readingLine = nav.offsetHeight + 32;
+      let index = 0;
+      let bestTop = -Infinity;
+      for (const [i, section] of sections.entries()) {
+        const top = section.getBoundingClientRect().top;
+        if (top <= readingLine && top >= bestTop) {
+          bestTop = top;
+          index = i;
+        }
+      }
+      activate(index);
+    }
+
+    function schedule() {
+      if (!frame) frame = requestAnimationFrame(sync);
+    }
+
+    function release() {
+      destination = null;
+      schedule();
+    }
+
+    for (const [index, link] of links.entries()) {
+      const section = sections[index];
+      section.tabIndex = -1;
+      link.addEventListener("click", (event) => {
+        if (event.button || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+        event.preventDefault();
+        if (window.location.hash !== link.hash) history.pushState(null, "", link.hash);
+        section.focus({ preventScroll: true });
+        activate(index);
+        const behavior = reducedMotion.matches ? "auto" : "smooth";
+        const offset = parseFloat(getComputedStyle(section).scrollMarginTop);
+        destination = behavior === "smooth" && "onscrollend" in document &&
+          Math.abs(section.getBoundingClientRect().top - offset) > 2 ? section : null;
+        section.scrollIntoView({ block: "start", behavior });
+        schedule();
+      });
+    }
+
+    const observer = new IntersectionObserver(schedule);
+    for (const section of sections) observer.observe(section);
+    window.addEventListener("scroll", schedule, { passive: true });
+    window.addEventListener("resize", release);
+    document.addEventListener("scrollend", release);
+    window.addEventListener("wheel", release, { passive: true });
+    window.addEventListener("touchstart", release, { passive: true });
+    window.addEventListener("keydown", release);
+    window.addEventListener("popstate", release);
+
+    nav.hidden = false;
+    const initial = links.findIndex((link) => link.hash === window.location.hash);
+    if (initial !== -1) sections[initial].scrollIntoView({ block: "start", behavior: "instant" });
+    schedule();
   }
 
   async function boot() {
@@ -2096,15 +2250,30 @@
       throw new Error(t().badFormat);
     }
     state = { items, reports, meta: meta || {} };
-    readFiltersFromUrl();
+    filterStore = createFilterStore();
+    window.__AICARGO_STATE__ = Object.freeze({ filterStore });
+    filterStore.fromSearchParams(new URLSearchParams(window.location.search));
+    chartYear = monthKey(filterStore.getState().month).slice(0, 4);
+    filterStore.subscribe((next, previous) => {
+      if (next.month !== previous.month && monthKey(next.month)) chartYear = next.month.slice(0, 4);
+      writeUrl();
+      renderFilteredViews();
+    });
+    window.addEventListener("popstate", () => {
+      window.clearTimeout(searchTimer);
+      searchTimer = 0;
+      filterStore.fromSearchParams(new URLSearchParams(window.location.search));
+      fbar.input.value = filterStore.getState().q;
+    });
     writeUrl(); // drops invalid or default filter params; leaves ?lang= as is
     renderAll();
 
     document.getElementById("loading").hidden = true;
     const main = document.getElementById("main");
     main.hidden = false;
-    main.dataset.ready = "true";
     showFooter();
+    setupSectionNav();
+    main.dataset.ready = "true";
   }
 
   function showFooter() {
