@@ -1,0 +1,15 @@
+{
+  "name": "ai-cargo-loss-ledger",
+  "version": "1.1.0",
+  "private": true,
+  "type": "module",
+  "description": "AI Cargo Loss Ledger static site regression tests",
+  "scripts": {
+    "test": "playwright test",
+    "test:desktop": "playwright test --project=chromium-desktop",
+    "test:mobile": "playwright test --project=webkit-iphone --project=chromium-small --project=webkit-small"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.66.0"
+  }
+}

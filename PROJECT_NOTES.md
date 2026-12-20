@@ -38,7 +38,7 @@ Incident category colors appear ONLY on small tags and badges, chart legends and
 
 ### Typography and spacing
 
-- Fonts: Google Fonts `Inter` (400, 500, 600, 700) and `Noto Sans TC` (400, 500, 700). Stack: `'Inter', 'Noto Sans TC', system-ui, sans-serif`.
+- Google Fonts delivers Inter 400, 600 and 700 with `display=swap`. Traditional Chinese uses locally available fonts. The stack is `'Inter', 'PingFang TC', 'Hiragino Sans TC', 'Noto Sans TC', 'Microsoft JhengHei', system-ui, -apple-system, sans-serif`.
 - `font-variant-numeric: tabular-nums` on every KPI and numeric value.
 - Container max-width 1280px. Side padding 32 to 48px desktop, 16px at 390px.
 - Size targets (desktop / mobile): hero title 44 to 48 / 30 to 34px, EN subtitle 20 to 24 / 16 to 18px, section title 24 to 28 / 20 to 22px, KPI number 36 to 42 / 28 to 32px, KPI label 13 to 14 / 12 to 13px, card title 18 to 20 / 17 to 18px, body 15 to 16px at line-height 1.7 (1.8 for Chinese on mobile).
@@ -57,9 +57,9 @@ No neon glow, glassmorphism, heavy gradients or heavy shadows. No stock photos i
 ## Operational rules
 
 1. Weekly auto-update compatibility: the weekly job only changes `data/`. Never rely on code edits per week, and do not edit `data/` as part of design work.
-2. Never mention Marsh or any company name as the curator or publisher. The only credit is Gary Chen.
-3. No em dashes or en dashes in English UI strings. Use commas, colons, periods, or "to". (Hyphens inside words are fine.)
-4. On mobile, the US map sits directly below Latest incidents. The order is set with CSS `order` in `styles.css` (KPIs, incident zone header, filter, latest incidents, map, then the rest).
+2. The public credit is `Gary Chen 整理` in Traditional Chinese and `Curated by Gary Chen` in English. Company names are excluded from site attribution.
+3. UI chrome uses Traditional Chinese and English, with no em or en dashes. Use commas, colons, periods, or “to” where appropriate.
+4. The DOM follows the mobile reading and tab order. KPIs, incident header, filters, ticker, map, monthly chart, type breakdown and incident details precede the industry sections. On desktop, the monthly chart and type breakdown share a grid row.
 5. No count-up animations. KPI values come straight from the data: the incident total is `items.length`, the other tiles use `headlines[].target` with `headlines[].format` from `data/meta.json`. Chinese and English must show identical figures.
 6. `type` values stay as the Chinese data keys. They drive matching, colors and filtering; only the display label is translated.
 7. Keep `?lang=en`, `en` and `geo` field handling, month chart, type breakdown, state map click-to-filter, and search and filter controls working.
@@ -69,10 +69,37 @@ No neon glow, glassmorphism, heavy gradients or heavy shadows. No stock photos i
 - The old `countUp()` animation made screenshots show US$149M+ in one capture and US$150M+ in another, because the figure was caught mid-animation. It was removed; values are now written once, exactly as the data says. Do not reintroduce it.
 - The KPI value is split into styled parts (`.unit` spans for `US$`, `M+`, `%`). The element text is still the exact formatted string, so copy and screenshots stay consistent.
 - The month chart picks its drawing width at render time (360 wide at 640px and below, 640 wide above) and repaints when the viewport crosses that breakpoint.
-- The Latest incidents carousel still auto-advances (it has a pause button and respects reduced motion). If "no auto-play" is meant to cover it, that is a one-line change in `arm()` in `app.js`; confirm with Gary first.
 - A wrong state abbreviation in `geo.states` is silently ignored by the map (see `docs/EDITOR_GUIDE.md`).
+
+## Mobile polish and accessibility
+
+- The latest-incidents ticker advances only through Previous, Next, the slide dots, Left and Right Arrow, or horizontal touch swipes. The footer wraps the category badge, estimated value and source link with consistent spacing.
+- The details button reveals the matching incident card, including additional mobile pages as needed. It commits any pending search first and resets incident filters if they hide the target. The jump expands the summary and moves focus to the card. Smooth scrolling and the brief highlight honor reduced motion.
+- At 768px and below, incident summaries start at three lines and can expand individually. Show More appends six incidents or four reports at a time. A filter change restarts pagination for the affected list. Crossing the breakpoint recalculates the visible cards and preserves the selected report category. On desktop all matching cards and incident summaries are shown.
+- Key controls have 44 × 44 CSS pixel targets. The filter drawer shows one Reset button when open, with a compact Reset available while collapsed if a filter is active.
+- Monthly chart bars expose bilingual button labels and pressed states. Enter and Space toggle the month filter and retain focus. The selected month stays in sync with the URL and filter control, including months with zero matches.
+- KPI labels balance across short lines, estimated-value labels stay together, and incident category badges align to the right. The unused hidden table is removed.
+- Incident, report, ticker and extra-reading source labels use the same bilingual field lookup as other display fields. `pk(row, "site")` prefers a nonblank `en.site` in English and falls back to `site`. Traditional Chinese always uses `site`. Keyword search indexes both values.
+- Static Open Graph and Twitter descriptions, page type and locale metadata, and the canonical URL are in `index.html` so social and search crawlers can read them before JavaScript runs.
+
+## Regression tests
+
+Run `npx playwright test` for desktop Chromium and three mobile Chromium and WebKit projects. The Playwright configuration starts a static server on port 4173 and runs with one worker. The release check uses `npx playwright test --project=chromium-desktop --project=webkit-iphone`.
+
+The suite checks both languages for runtime errors, failed local requests, overflow, ticker navigation and jumps, card pagination, summary expansion, mobile section order, keyboard chart controls, touch targets, metadata, source-name fallback and public copy. Source-name fixtures are injected through Playwright routes. The Google Fonts stylesheet is stubbed in browser tests to exercise the system fallback consistently.
 
 ## Current version and status
 
-- Branch: `design/visual-intelligence-refresh` (branched from `main`).
-- Status: redesign implemented in `index.html`, `styles.css`, `app.js`, plus this file. Awaiting Gary's preview approval before merging to `main`. Do not merge or push to `main` until approved.
+- The 12/19 v1 redesign is live on `main` at `2d2c59d`.
+- The mobile UX and polish changes are on `fix/mobile-ux-and-polish` awaiting approval.
+
+## v1.1 Polish & Mobile UX Upgrade (`fix/mobile-ux-and-polish`)
+
+- **Base:** `main` at `2d2c59d` (2026-12-19 v1 enterprise risk intelligence redesign live).
+- **Status:** Implemented, visually reviewed with `$impeccable`, and verified with Playwright on `fix/mobile-ux-and-polish` (local branch; awaiting 夥計 & Gary approval before merging to `main`).
+- **Measured improvements:**
+  - Mobile scroll height: 390×844 ZH 27,955 → 12,138 px (-56.6%), EN 36,800 → 14,678 px (-60.1%); 375×667 ZH 28,549 → 12,295 px (-56.9%), EN 37,959 → 15,044 px (-60.4%).
+  - Font payload: ZH 28 reqs / 1.99 MB → 2 reqs / 54.5 KB (-97.2%); EN 15 reqs / 1.28 MB → 2 reqs / 54.5 KB (-95.6%).
+  - Touch targets: key interactive controls aligned to ≥44×44 CSS px (min observed 48×44 px).
+- **Tests:** `npx playwright test` across `chromium-desktop` (1440×900), `webkit-iphone` (390×844), `chromium-small` (375×667), and `webkit-small` (375×667) in ZH & EN: **50 passed, 0 failed, 2 skipped** (desktop skips the mobile-only off-page pagination test).
+- **Tooling & usage:** Codex `gpt-6.2-sol` (reasoning effort: `medium`) — non-cached input + output: **223,138 tokens** (Run 1b: 133,383; Run 2 `$impeccable` + fixes: 89,755); total including cached input: **3,317,641 tokens** (3,094,503 cached). Claude Code: **0%**.

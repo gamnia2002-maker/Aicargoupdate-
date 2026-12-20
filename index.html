@@ -8,17 +8,23 @@
   <meta property="og:title" content="AI 貨損紀實｜AI Cargo Loss Ledger">
   <meta name="twitter:title" content="AI 貨損紀實｜AI Cargo Loss Ledger">
   <meta property="og:site_name" content="AI 貨損紀實｜AI Cargo Loss Ledger">
+  <meta property="og:description" content="彙整與 AI 伺服器、GPU 與晶片、資料中心設備相關的運輸事故，以及產業報告與保險市場動態。">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="zh_TW">
+  <meta property="og:locale:alternate" content="en_US">
   <meta property="og:image" content="https://gamnia2002-maker.github.io/Aicargoupdate-/og-image.png">
+  <meta name="twitter:description" content="彙整與 AI 伺服器、GPU 與晶片、資料中心設備相關的運輸事故，以及產業報告與保險市場動態。">
   <meta name="twitter:image" content="https://gamnia2002-maker.github.io/Aicargoupdate-/og-image.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta name="twitter:card" content="summary_large_image">
   <meta property="og:url" content="https://gamnia2002-maker.github.io/Aicargoupdate-/">
   <meta name="description" content="彙整與 AI 伺服器、GPU 與晶片、資料中心設備相關的運輸事故，以及產業報告與保險市場動態。">
+  <link rel="canonical" href="https://gamnia2002-maker.github.io/Aicargoupdate-/">
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;700&display=swap">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&amp;display=swap">
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
@@ -51,13 +57,13 @@
       <p class="panel">此頁需要 JavaScript 才能載入 JSON 資料。請啟用 JavaScript 後重新整理。 This page needs JavaScript to load its data. Please enable JavaScript and reload.</p>
     </div>
   </noscript>
-  <main id="main" class="wrap" hidden>
+  <main id="main" class="wrap" tabindex="-1" hidden>
     <section class="metrics-section" aria-label="指標" data-i18n-aria="metricsAria">
       <div id="metrics" class="metrics"></div>
     </section>
 
     <div class="zone-head zone-incidents">
-      <p class="zone-kicker" data-i18n="zoneIncidents">事故紀實</p>
+      <p class="zone-title" data-i18n="zoneIncidents">事故紀實</p>
       <p class="zone-desc" data-i18n="zoneIncidentsDesc">逐筆收錄的實際運輸事故，可依類型、州別、月份與關鍵字篩選。</p>
     </div>
 
@@ -68,17 +74,6 @@
     <section class="panel" aria-labelledby="h-latest">
       <h2 id="h-latest" data-i18n="hLatest">最新事故</h2>
       <div id="ticker"></div>
-    </section>
-
-    <section class="panel" aria-labelledby="h-month">
-      <h2 id="h-month" data-i18n="hMonth">每月事故件數</h2>
-      <div id="month-chart"></div>
-      <p id="month-note" class="note"></p>
-    </section>
-
-    <section class="panel" aria-labelledby="h-types">
-      <h2 id="h-types" data-i18n="hTypes">類型分布</h2>
-      <div id="type-bars"></div>
     </section>
 
     <section class="panel" id="map-panel" aria-labelledby="h-map">
@@ -92,16 +87,26 @@
       <ul id="map-sr" class="sr-only"></ul>
     </section>
 
+    <section class="panel" aria-labelledby="h-month">
+      <h2 id="h-month" data-i18n="hMonth">每月事故件數</h2>
+      <div id="month-chart"></div>
+      <p id="month-note" class="note"></p>
+    </section>
+
+    <section class="panel" aria-labelledby="h-types">
+      <h2 id="h-types" data-i18n="hTypes">類型分布</h2>
+      <div id="type-bars"></div>
+    </section>
+
     <section class="panel" aria-labelledby="h-list">
       <h2 id="h-list" data-i18n="hList">事故明細</h2>
-      <div id="type-chips" class="chips" role="toolbar" aria-label="依類型篩選事故" data-i18n-aria="typeFilterAria"></div>
       <div id="incident-cards" class="incident-cards"></div>
-      <div id="incident-table-wrap" class="table-wrap"></div>
+      <button type="button" class="show-more" aria-controls="incident-cards" hidden></button>
       <p class="note" data-i18n="listNote">金額以原始報導為準，多為美元；日期標示「約」或月份者，代表來源未公布確切日期。</p>
     </section>
 
     <div class="zone-head zone-intel">
-      <p class="zone-kicker" data-i18n="zoneIntel">產業動態與市場趨勢</p>
+      <p class="zone-title" data-i18n="zoneIntel">產業動態與市場趨勢</p>
       <p class="zone-desc" data-i18n="zoneIntelDesc">產業報告、媒體調查與保險市場動態，不計入上方事故件數。</p>
     </div>
 
@@ -114,10 +119,11 @@
       <h2 id="h-reports" data-i18n="hReports">產業報告與保險市場動態</h2>
       <div id="report-seg" class="chips" role="toolbar" aria-label="依類別篩選報告" data-i18n-aria="kindFilterAria"></div>
       <div id="report-cards" class="report-grid"></div>
+      <button type="button" class="show-more" aria-controls="report-cards" hidden></button>
     </section>
 
     <section class="panel panel-intel" aria-labelledby="h-extra">
-      <h2 id="h-extra" data-i18n="hExtra">延伸閱讀</h2>
+      <h2 id="h-extra" tabindex="-1" data-i18n="hExtra">延伸閱讀</h2>
       <div id="extra-links" class="link-grid"></div>
     </section>
   </main>
@@ -131,7 +137,7 @@
         </div>
         <p class="curated" data-i18n="curated">Gary Chen 整理</p>
       </div>
-      <section id="disclaimer" class="disclaimer" aria-labelledby="h-disclaimer">
+      <section id="disclaimer" class="disclaimer" aria-labelledby="h-disclaimer" tabindex="-1">
         <div class="disclaimer-col" lang="zh-Hant">
           <h2 id="h-disclaimer">免責聲明</h2>
           <p>本網頁內容彙整自公開媒體報導及網路資訊，僅供一般資訊參考。各則內容之正確性、完整性與時效性以原始來源為準，未經逐一查證，亦不保證其真實性；所列金額多為媒體或機構估計值。本網頁不構成保險、法律、理賠或投資建議，亦不影響任何保險契約之條款、承保範圍或理賠結果。讀者如需作成決策，請詳閱原始來源並諮詢專業顧問。因使用或信賴本網頁內容所生之任何損失，概不負責。各來源內容之著作權歸原媒體所有。</p>
