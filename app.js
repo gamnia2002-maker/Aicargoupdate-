@@ -8,7 +8,9 @@
   const REPORT_KINDS = ["產業報告", "媒體調查", "保險市場"];
   const CLAIMS_TYPE = "理賠與訴訟";
   const ALL = "全部";
-  const TICK_MS = 4500;
+  const mobileCards = window.matchMedia("(max-width: 768px)");
+  const INCIDENT_PAGE_SIZE = 6;
+  const REPORT_PAGE_SIZE = 4;
   const LANG_KEY = "aicargo.lang";
   const MONTHS_EN = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 
@@ -58,7 +60,6 @@
       hList: "事故明細",
       hReports: "產業報告與保險市場動態",
       hExtra: "延伸閱讀",
-      typeFilterAria: "依類型篩選事故",
       kindFilterAria: "依類別篩選報告",
       listNote: "金額以原始報導為準，多為美元；日期標示「約」或月份者，代表來源未公布確切日期。",
       signatureAria: "整理者",
@@ -111,9 +112,13 @@
       filterAllMonths: "全部月份",
       filterUndated: "月份未明",
       filterOpt: (label, n) => `${label}（${n}）`,
-      pause: "暫停",
-      play: "播放",
-      estValue: (v) => `估計價值：${v}`,
+      tickerPrev: "上一則事故",
+      tickerNext: "下一則事故",
+      viewDetails: "查看完整明細",
+      expandSummary: "展開摘要",
+      collapseSummary: "收合摘要",
+      moreIncidents: (n) => `顯示更多事故（還有 ${n} 筆）`,
+      moreReports: (n) => `顯示更多報告（還有 ${n} 筆）`,
       sourceLabel: (site) => `來源：${site}`,
       nth: (i) => `第 ${i} 則`,
       pairSep: "　",
@@ -124,13 +129,10 @@
       monthTip: (m) => `${m}月`,
       monthLabel: (key) => key,
       chartNote: (year, plotted, undated) =>
-        `${year} 年圖表計入 ${plotted} 則（該年另有 ${undated} 則月份未明未列入）；將游標移到或點選長條可查看當月事故。尚未找到有公開來源的 AI 設備運輸損壞（非竊盜）案例。`,
+        `${year} 年圖表計入 ${plotted} 則（該年另有 ${undated} 則月份未明未列入）；可用滑鼠、觸控或鍵盤選取長條，篩選該月事故。尚未找到有公開來源的 AI 設備運輸損壞（非竊盜）案例。`,
       monthFuture: (label) => `${label}：尚未到來`,
       monthCount: (label, n) => `${label}：${n} 則事故`,
-      monthCountShort: (label, n) => `${label}：${n} 則`,
       countUnit: (n) => `${n} 則`,
-      tableCaption: "事故明細",
-      cols: ["日期", "地點", "貨物", "類型", "估計價值", "摘要", "來源"],
       loadError: (msg) => `無法載入資料：${msg}。請確認 data/items.json、data/reports.json 與 data/meta.json 可被讀取。`,
       retryLater: "請稍後再試",
       badFormat: "資料格式不正確",
@@ -164,7 +166,6 @@
       hList: "Incident details",
       hReports: "Industry reports and insurance market updates",
       hExtra: "Further reading",
-      typeFilterAria: "Filter incidents by type",
       kindFilterAria: "Filter reports by category",
       listNote: "Amounts follow the original reports and are mostly in US dollars. Dates marked approximate, or given only as a month, mean the source did not publish an exact date.",
       signatureAria: "Compiler",
@@ -223,9 +224,13 @@
       filterAllMonths: "All months",
       filterUndated: "Month not specified",
       filterOpt: (label, n) => `${label} (${n})`,
-      pause: "Pause",
-      play: "Play",
-      estValue: (v) => `Est. value: ${v}`,
+      tickerPrev: "Previous incident",
+      tickerNext: "Next incident",
+      viewDetails: "View full details",
+      expandSummary: "Expand",
+      collapseSummary: "Collapse",
+      moreIncidents: (n) => `Show more incidents (${n} more)`,
+      moreReports: (n) => `Show more reports (${n} more)`,
       sourceLabel: (site) => `Source: ${site}`,
       nth: (i) => `Incident ${i}`,
       pairSep: " · ",
@@ -236,13 +241,10 @@
       monthTip: (m) => MONTHS_EN[m - 1],
       monthLabel: (key) => `${MONTHS_EN[Number(key.slice(5)) - 1]} ${key.slice(0, 4)}`,
       chartNote: (year, plotted, undated) =>
-        `The ${year} chart counts ${plotted} ${plural(plotted, "incident", "incidents")} (${undated} more from ${year} with an unspecified month ${plural(undated, "is", "are")} not included). Hover over or tap a bar to see that month's incidents. No publicly sourced cases of AI equipment damaged in transit (non-theft) have been found.`,
+        `The ${year} chart counts ${plotted} ${plural(plotted, "incident", "incidents")} (${undated} more from ${year} with an unspecified month ${plural(undated, "is", "are")} not included). Select a bar with the mouse, touch or keyboard to filter incidents by month. No publicly sourced cases of AI equipment damaged in transit (non-theft) have been found.`,
       monthFuture: (label) => `${label}: upcoming`,
       monthCount: (label, n) => `${label}: ${n} ${plural(n, "incident", "incidents")}`,
-      monthCountShort: (label, n) => `${label}: ${n} ${plural(n, "incident", "incidents")}`,
       countUnit: (n) => `${n} ${plural(n, "incident", "incidents")}`,
-      tableCaption: "Incident details",
-      cols: ["Date", "Location", "Cargo", "Type", "Est. value", "Summary", "Source"],
       loadError: (msg) => `Unable to load data: ${msg}. Please check that data/items.json, data/reports.json and data/meta.json can be read.`,
       retryLater: "please try again later",
       badFormat: "Unexpected data format",
@@ -273,7 +275,6 @@
 
   let lang = initialLang();
   let state = null; // { items, reports, meta } once loaded
-  let teardownTicker = null;
 
   const t = () => I18N[lang];
 
@@ -516,11 +517,10 @@
     let cached = haystacks.get(item);
     if (cached !== undefined) return cached;
     const parts = [];
-    for (const field of ["date", "area", "place", "cargo", "type", "value", "summary"]) {
+    for (const field of ["date", "area", "place", "cargo", "type", "value", "summary", "site"]) {
       parts.push(item[field]);
       if (item.en) parts.push(item.en[field]);
     }
-    parts.push(item.site);
     const g = item.geo || {};
     for (const end of [g.origin, g.dest, g.point]) if (end) parts.push(end.city);
     parts.push(g.note);
@@ -576,7 +576,10 @@
       if (st.toLowerCase() === "unmapped") next.state = "unmapped";
       else if (stateCodesInData().includes(st.toUpperCase())) next.state = st.toUpperCase();
       const month = (p.get("month") || "").trim();
-      if (month === "undated" || monthsInData().includes(month)) next.month = month;
+      if (month === "undated" ||
+          (/^\d{4}-(0[1-9]|1[0-2])$/.test(month) && yearsInData(state.items).includes(month.slice(0, 4)))) {
+        next.month = month;
+      }
       next.q = (p.get("q") || "").trim().slice(0, Q_MAX);
     } catch (e) {
       /* fall back to defaults */
@@ -708,6 +711,7 @@
     fbar.monthAll = makeOption(monthSelect, "");
     for (const key of monthsInData()) fbar.monthOpts[key] = makeOption(monthSelect, key);
     fbar.monthUndated = makeOption(monthSelect, "undated");
+    fbar.monthEmpty = document.createElement("option");
     monthSelect.addEventListener("change", () => setFilters({ month: monthSelect.value }));
 
     const input = document.createElement("input");
@@ -804,6 +808,13 @@
       fbar.monthOpts[key].textContent = L.filterOpt(L.monthLabel(key), n);
     }
     fbar.monthUndated.textContent = L.filterOpt(L.filterUndated, byMonth.filter((item) => !item.month).length);
+    if (monthKey(filters.month) && !fbar.monthOpts[filters.month]) {
+      fbar.monthEmpty.value = filters.month;
+      fbar.monthEmpty.textContent = L.filterOpt(L.monthLabel(filters.month), 0);
+      fbar.monthSelect.append(fbar.monthEmpty);
+    } else {
+      fbar.monthEmpty.remove();
+    }
     fbar.monthSelect.value = filters.month;
 
     if (fbar.input.value.trim() !== filters.q) fbar.input.value = filters.q;
@@ -854,147 +865,119 @@
   }
 
   function renderTicker(items) {
-    const root = document.getElementById("ticker");
-    root.className = "ticker";
-    root.setAttribute("role", "region");
-    root.setAttribute("aria-roledescription", t().tickerRole);
-    root.setAttribute("aria-label", t().tickerLabel);
-    root.replaceChildren();
+    const root = byId("ticker");
+    const ticker = document.createElement("div");
+    ticker.className = "ticker";
+    ticker.setAttribute("role", "region");
+    ticker.setAttribute("aria-roledescription", t().tickerRole);
+    ticker.setAttribute("aria-label", t().tickerLabel);
+    root.replaceChildren(ticker);
     if (!items.length) {
       const empty = document.createElement("p");
+      empty.className = "empty";
       empty.textContent = filtersActive() ? t().noMatches : t().noIncidents;
-      root.append(empty);
+      ticker.append(empty);
       return;
     }
 
     let index = 0;
-    let paused = false;
-    let timer = 0;
-    let startedAt = 0;
-    let remaining = TICK_MS;
-
-    teardownTicker = () => {
-      window.clearTimeout(timer);
-      paused = true;
-    };
-
-    const head = document.createElement("div");
-    head.className = "ticker-head";
-    const counter = document.createElement("span");
+    const counter = document.createElement("p");
     counter.className = "ticker-count";
-    const pauseBtn = document.createElement("button");
-    pauseBtn.type = "button";
-    pauseBtn.className = "ticker-pause";
-    pauseBtn.textContent = t().pause;
-    head.append(pulseDot("#2563EB"),document.createTextNode(t().tickerLabel), counter, pauseBtn);
+    counter.setAttribute("role", "status");
 
     const body = document.createElement("div");
     body.className = "ticker-body";
-    const progress = document.createElement("div");
-    progress.className = "ticker-progress";
+    const controls = document.createElement("div");
+    controls.className = "ticker-controls";
     const dots = document.createElement("div");
     dots.className = "ticker-dots";
-    root.append(head, body, progress, dots);
+    ticker.append(counter, body, controls);
 
-    function restartFill() {
-      const next = document.createElement("div");
-      next.className = "ticker-progress-fill";
-      if (!reducedMotion) next.classList.add("is-run");
-      progress.replaceChildren(next);
-    }
-
-    function arm(ms) {
-      window.clearTimeout(timer);
-      if (paused || reducedMotion || items.length < 2) return;
-      startedAt = performance.now();
-      remaining = ms;
-      timer = window.setTimeout(() => {
-        index = (index + 1) % items.length;
-        show(true);
-      }, ms);
-    }
-
-    function show(restartTimer) {
+    function show() {
       const item = items[index];
-      body.replaceChildren();
-      body.classList.remove("gx-anim");
       const meta = document.createElement("div");
       meta.className = "ticker-meta";
-      const place = document.createElement("span");
-      place.className = "ticker-place";
-      place.textContent = `${pk(item, "date")}${t().pairSep}${pk(item, "place")}`;
-      meta.append(tag(itemTypeName(item), TYPE_COLORS[item.type] || "#2563EB"), place);
-      const summary = document.createElement("div");
+      meta.textContent = `${pk(item, "date")}${t().pairSep}${pk(item, "place")}`;
+      const cargo = document.createElement("h3");
+      cargo.className = "ticker-cargo";
+      cargo.textContent = pk(item, "cargo");
+      const summary = document.createElement("p");
       summary.className = "ticker-summary";
       summary.textContent = pk(item, "summary");
       const foot = document.createElement("div");
       foot.className = "ticker-foot";
-      const cargo = document.createElement("span");
-      cargo.textContent = pk(item, "cargo");
       const value = document.createElement("span");
-      value.textContent = t().estValue(pk(item, "value"));
-      const source = extLink(item.url, t().sourceLabel(item.site));
-      foot.append(cargo, value, source);
-      body.append(meta, summary, foot);
-      if (!reducedMotion) {
-        body.style.animation = "none";
-        void body.offsetWidth;
-        body.classList.add("gx-anim");
-        body.style.animation = "gx-in 520ms ease-out both";
-      }
+      value.className = "ticker-value";
+      const valueLabel = document.createElement("span");
+      valueLabel.className = "card-metric-label";
+      valueLabel.textContent = t().valueLabel;
+      value.append(valueLabel, document.createTextNode(pk(item, "value")));
+      const source = extLink(item.url, t().sourceLabel(pk(item, "site")));
+      const details = document.createElement("button");
+      details.type = "button";
+      details.className = "filter-reset ticker-details";
+      details.setAttribute("aria-controls", "incident-cards");
+      details.textContent = t().viewDetails;
+      details.addEventListener("click", () => jumpToIncident(item));
+      foot.append(tag(itemTypeName(item), TYPE_COLORS[item.type] || "#2563EB"), value, source);
+      body.replaceChildren(meta, cargo, summary, foot, details);
       counter.textContent = `${index + 1} / ${items.length}`;
-      dots.querySelectorAll("button").forEach((button, i) => {
+      for (const [i, button] of Array.from(dots.children).entries()) {
         if (i === index) button.setAttribute("aria-current", "true");
         else button.removeAttribute("aria-current");
-      });
-      if (restartTimer) {
-        remaining = TICK_MS;
-        restartFill();
-        arm(TICK_MS);
       }
     }
 
-    items.forEach((item, i) => {
+    function step(direction) {
+      index = (index + direction + items.length) % items.length;
+      show();
+    }
+
+    function arrow(label, direction) {
       const button = document.createElement("button");
       button.type = "button";
-      button.setAttribute("aria-label", t().nth(i + 1));
-      button.title = `${pk(item, "date")}${t().pairSep}${pk(item, "place")}`;
-      const mark = document.createElement("span");
-      button.append(mark);
-      button.addEventListener("click", () => {
-        index = i;
-        show(true);
+      button.className = "filter-reset ticker-arrow";
+      button.setAttribute("aria-label", label);
+      button.addEventListener("click", () => step(direction));
+      return button;
+    }
+
+    if (items.length > 1) {
+      items.forEach((item, i) => {
+        const button = document.createElement("button");
+        button.type = "button";
+        button.setAttribute("aria-label", t().nth(i + 1));
+        button.title = `${pk(item, "date")}${t().pairSep}${pk(item, "place")}`;
+        button.addEventListener("click", () => {
+          index = i;
+          show();
+        });
+        dots.append(button);
       });
-      dots.append(button);
-    });
+      controls.append(arrow(t().tickerPrev, -1), arrow(t().tickerNext, 1), dots);
+      ticker.addEventListener("keydown", (event) => {
+        if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
+        event.preventDefault();
+        const restoreFocus = body.contains(document.activeElement);
+        step(event.key === "ArrowLeft" ? -1 : 1);
+        if (restoreFocus) body.querySelector(".ticker-details").focus({ preventScroll: true });
+      });
 
-    pauseBtn.addEventListener("click", () => {
-      paused = !paused;
-      pauseBtn.textContent = paused ? t().play : t().pause;
-      pauseBtn.setAttribute("aria-pressed", paused ? "true" : "false");
-      root.classList.toggle("is-paused", paused);
-      if (paused) {
-        window.clearTimeout(timer);
-        remaining = Math.max(0, remaining - (performance.now() - startedAt));
-      } else {
-        arm(remaining || TICK_MS);
-      }
-    });
-
-    let touchX = null;
-    root.addEventListener("touchstart", (event) => {
-      touchX = event.changedTouches[0].clientX;
-    }, { passive: true });
-    root.addEventListener("touchend", (event) => {
-      if (touchX == null) return;
-      const dx = event.changedTouches[0].clientX - touchX;
-      touchX = null;
-      if (Math.abs(dx) < 48) return;
-      index = (index + (dx < 0 ? 1 : items.length - 1)) % items.length;
-      show(true);
-    }, { passive: true });
-
-    show(true);
+      let touchStart = null;
+      ticker.addEventListener("touchstart", (event) => {
+        touchStart = event.touches.length === 1 ? event.changedTouches[0] : null;
+      }, { passive: true });
+      ticker.addEventListener("touchcancel", () => { touchStart = null; });
+      ticker.addEventListener("touchend", (event) => {
+        if (!touchStart) return;
+        const touch = event.changedTouches[0];
+        const dx = touch.clientX - touchStart.clientX;
+        const dy = touch.clientY - touchStart.clientY;
+        touchStart = null;
+        if (Math.abs(dx) >= 48 && Math.abs(dx) > Math.abs(dy)) step(dx < 0 ? 1 : -1);
+      }, { passive: true });
+    }
+    show();
   }
 
   // `items` is the filtered list without the month dimension, so the other months stay
@@ -1005,6 +988,8 @@
     let year = chartYear;
     const host = document.getElementById("month-chart");
     const note = document.getElementById("month-note");
+    const focusedMonth = host.contains(document.activeElement) ? document.activeElement.dataset.month : "";
+    const restorePickerFocus = document.activeElement?.id === "chart-month";
     host.replaceChildren();
 
     const switcher = document.createElement("div");
@@ -1072,7 +1057,7 @@
       const svg = svgEl("svg");
       svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
       svg.setAttribute("width", "100%");
-      svg.setAttribute("role", "img");
+      svg.setAttribute("role", "group");
       svg.setAttribute("aria-label", t().chartAria(year));
       svg.style.fontFamily = "var(--font-figure)";
       svg.style.fontVariantNumeric = "tabular-nums";
@@ -1096,9 +1081,15 @@
         const count = bucket.items.length;
         const h = (count / max) * ph;
         const x = padX + i * slot + (slot - bw) / 2;
-        const g = svgEl("g");
-        g.style.cursor = "pointer";
         const selected = bucket.key === filters.month;
+        const g = svgNode("g", {
+          class: "month-bar",
+          tabindex: "0",
+          role: "button",
+          "aria-label": t().monthCount(bucket.key, count),
+          "aria-pressed": String(selected),
+          "data-month": bucket.key,
+        });
         if (selected) {
           const band = svgEl("rect");
           band.setAttribute("x", String(padX + i * slot));
@@ -1141,7 +1132,7 @@
           label.setAttribute("text-anchor", "middle");
           label.setAttribute("font-size", "12");
           label.setAttribute("font-weight", "600");
-          label.setAttribute("fill", "#64748B");
+          label.setAttribute("fill", "var(--muted)");
           label.textContent = String(count);
           g.append(label);
         }
@@ -1150,7 +1141,7 @@
         tick.setAttribute("y", String(H - 8));
         tick.setAttribute("text-anchor", "middle");
         tick.setAttribute("font-size", "12");
-        tick.setAttribute("fill", selected ? "#142C4C" : bucket.future ? "#94A3B8" : "#64748B");
+        tick.setAttribute("fill", selected ? "var(--navy)" : bucket.future ? "var(--muted)" : "var(--muted-strong)");
         if (selected) tick.setAttribute("font-weight", "700");
         tick.textContent = t().monthTick(Number(bucket.key.slice(5)));
         g.append(tick);
@@ -1161,13 +1152,15 @@
         hit.setAttribute("height", String(H));
         hit.setAttribute("fill", "transparent");
         g.append(hit);
+        hit.setAttribute("class", "month-bar-hit");
+        const toggleMonth = () => setFilters({ month: selected ? "" : bucket.key });
         g.addEventListener("mouseenter", () => setActive(i));
-        g.addEventListener("click", () => {
-          // Click selects that month as a filter; clicking the selected month clears it.
-          // Empty and upcoming months only show their detail line.
-          if (selected) setFilters({ month: "" });
-          else if (count > 0 && !bucket.future) setFilters({ month: bucket.key });
-          else setActive(i);
+        g.addEventListener("focus", () => setActive(i));
+        g.addEventListener("click", toggleMonth);
+        g.addEventListener("keydown", (event) => {
+          if (event.key !== "Enter" && event.key !== " " && event.key !== "Spacebar") return;
+          event.preventDefault();
+          if (!event.repeat) toggleMonth();
         });
         svg.append(g);
         cols.push({ grow: count > 0 ? grow : null, label });
@@ -1198,21 +1191,31 @@
         cols.forEach((col, idx) => {
           const on = idx === i;
           if (col.grow) col.grow.style.opacity = on ? "1" : "0.6";
-          if (col.label) col.label.setAttribute("fill", on ? "#0F172A" : "#64748B");
+          if (col.label) col.label.setAttribute("fill", on ? "var(--ink)" : "var(--muted)");
         });
         renderDetail(data[i]);
       }
 
-      const sr = document.createElement("ul");
-      sr.className = "sr-only";
+      const monthPicker = document.createElement("div");
+      monthPicker.className = "filter-field chart-month-picker";
+      const label = document.createElement("label");
+      label.className = "filter-label";
+      label.htmlFor = "chart-month";
+      label.textContent = t().filterMonth;
+      const select = document.createElement("select");
+      select.id = "chart-month";
+      select.add(new Option(t().filterAllMonths, ""));
       for (const bucket of data) {
-        const li = document.createElement("li");
-        const name = t().monthLabel(bucket.key);
-        li.textContent = bucket.future ? t().monthFuture(name) : t().monthCountShort(name, bucket.items.length);
-        sr.append(li);
+        select.add(new Option(t().monthCount(bucket.key, bucket.items.length), bucket.key));
       }
-
-      chartBody.append(legend, svg, detail, sr);
+      if (filters.month && !data.some((bucket) => bucket.key === filters.month)) {
+        const selectedMonth = filters.month === "undated" ? t().filterUndated : t().monthLabel(filters.month);
+        select.add(new Option(selectedMonth, filters.month));
+      }
+      select.value = filters.month;
+      select.addEventListener("change", () => setFilters({ month: select.value }));
+      monthPicker.append(label, select);
+      chartBody.append(legend, svg, monthPicker, detail);
       let last = data.findIndex((bucket) => !bucket.future);
       if (last < 0) last = 0;
       data.forEach((bucket, i) => {
@@ -1224,6 +1227,8 @@
 
     paintYearButtons();
     paintChart();
+    if (focusedMonth) host.querySelector(`[data-month="${focusedMonth}"]`)?.focus({ preventScroll: true });
+    if (restorePickerFocus) byId("chart-month")?.focus({ preventScroll: true });
   }
 
   function renderTrends(meta) {
@@ -1267,11 +1272,14 @@
     });
   }
 
+  let summaryId = 0;
+
   function createIncidentCard(item, language, latest) {
     const L = I18N[language];
     const color = TYPE_COLORS[item.type] || "#2563EB";
     const card = document.createElement("article");
     card.className = "incident-card";
+    card.tabIndex = -1;
     // Metadata row: date on the left, category badge on the right.
     const top = document.createElement("div");
     top.className = "card-top";
@@ -1297,147 +1305,141 @@
     const summary = document.createElement("p");
     summary.className = "card-summary";
     summary.textContent = pick(item, "summary", language);
-    const link = extLink(item.url, L.sourceLabel(item.site));
+    summary.id = `incident-summary-${++summaryId}`;
+    const toggle = document.createElement("button");
+    toggle.type = "button";
+    toggle.className = "filter-reset summary-toggle";
+    toggle.setAttribute("aria-controls", summary.id);
+    function setExpanded(on) {
+      card.classList.toggle("summary-expanded", on);
+      toggle.setAttribute("aria-expanded", String(on));
+      toggle.textContent = on ? L.collapseSummary : L.expandSummary;
+    }
+    toggle.addEventListener("click", () => setExpanded(!card.classList.contains("summary-expanded")));
+    setExpanded(false);
+    const link = extLink(item.url, L.sourceLabel(pick(item, "site", language)));
     link.classList.add("card-link");
-    card.append(top, title, place, metric, summary, link);
+    card.append(top, title, place, metric, summary, toggle, link);
     return card;
   }
 
-  // `list` is already filtered and sorted. The single type chip row lives in the filter bar;
-  // #type-chips stays empty (and hidden by CSS).
-  function renderIncidents(list, latest) {
-    byId("type-chips").replaceChildren();
-    const cards = document.getElementById("incident-cards");
-    const tableWrap = document.getElementById("incident-table-wrap");
+  // Appends pages in place so expanded summaries and existing cards keep their state.
+  function renderCardPages(grid, rows, pageSize, label, createCard) {
+    const more = grid.nextElementSibling;
+    grid.replaceChildren();
+    let shown = 0;
 
-    function drawRows() {
-      cards.replaceChildren();
-      tableWrap.replaceChildren();
-      if (!list.length) {
-        for (const host of [cards, tableWrap]) {
-          const empty = document.createElement("p");
-          empty.className = "empty";
-          empty.textContent = t().noMatches;
-          host.append(empty);
-        }
-        return;
-      }
-
-      for (const item of list) {
-        cards.append(createIncidentCard(item, lang, latest));
-      }
-
-      const table = document.createElement("table");
-      const colgroup = document.createElement("colgroup");
-      for (const width of ["15%", "14%", "16%", "11%", "13%", "20%", "11%"]) {
-        const col = document.createElement("col");
-        col.style.width = width;
-        colgroup.append(col);
-      }
-      const caption = document.createElement("caption");
-      caption.className = "sr-only";
-      caption.textContent = t().tableCaption;
-      const thead = document.createElement("thead");
-      const headRow = document.createElement("tr");
-      for (const name of t().cols) {
-        const th = document.createElement("th");
-        th.scope = "col";
-        th.textContent = name;
-        headRow.append(th);
-      }
-      thead.append(headRow);
-      const tbody = document.createElement("tbody");
-      for (const item of list) {
-        const tr = document.createElement("tr");
-        const date = document.createElement("td");
-        if (item === latest) date.append(pulseDot("#2563EB"));
-        date.append(document.createTextNode(pk(item, "date")));
-        const place = document.createElement("td");
-        place.textContent = pk(item, "place");
-        const cargo = document.createElement("td");
-        cargo.textContent = pk(item, "cargo");
-        const type = document.createElement("td");
-        const typeSpan = document.createElement("span");
-        typeSpan.className = "type-cell";
-        const dot = document.createElement("i");
-        dot.className = "dot";
-        dot.style.background = TYPE_COLORS[item.type] || "#2563EB";
-        typeSpan.append(dot, document.createTextNode(itemTypeName(item)));
-        type.append(typeSpan);
-        const value = document.createElement("td");
-        value.textContent = pk(item, "value");
-        const summary = document.createElement("td");
-        summary.textContent = pk(item, "summary");
-        const source = document.createElement("td");
-        source.append(extLink(item.url, item.site));
-        tr.append(date, place, cargo, type, value, summary, source);
-        tbody.append(tr);
-      }
-      table.append(colgroup, caption, thead, tbody);
-      tableWrap.append(table);
+    function show(limit) {
+      const end = Math.min(limit, rows.length);
+      grid.append(...rows.slice(shown, end).map(createCard));
+      shown = end;
+      more.hidden = shown === rows.length;
+      more.textContent = label(rows.length - shown);
     }
 
-    drawRows();
+    more.onclick = () => {
+      const firstNew = shown;
+      show(shown + pageSize);
+      grid.children[firstNew]?.focus();
+    };
+    show(mobileCards.matches ? pageSize : rows.length);
+    return (index) => {
+      if (index >= shown) show((Math.floor(index / pageSize) + 1) * pageSize);
+      return grid.children[index];
+    };
   }
 
-  function renderReports(reports) {
-    const host = document.getElementById("report-seg");
-    const grid = document.getElementById("report-cards");
-    const sorted = bySortDesc(reports);
-    let kind = ALL;
-    const options = [
-      { value: ALL, label: t().all, count: reports.length },
-      ...REPORT_KINDS.map((name) => ({
-        value: name,
-        label: kindName(name),
-        count: reports.filter((report) => report.kind === name).length,
-      })),
-    ];
+  let incidentPage;
 
-    function draw() {
-      host.replaceChildren();
-      for (const option of options) {
-        const button = document.createElement("button");
-        button.type = "button";
-        button.className = "chip";
-        button.setAttribute("aria-pressed", option.value === kind ? "true" : "false");
-        if (option.value === kind) button.classList.add("is-on");
-        button.append(document.createTextNode(`${option.label} ${option.count}`));
-        button.addEventListener("click", () => {
-          kind = option.value;
-          draw();
-        });
-        host.append(button);
-      }
+  function renderIncidents(list, latest) {
+    const cards = byId("incident-cards");
+    const reveal = renderCardPages(cards, list, INCIDENT_PAGE_SIZE, t().moreIncidents,
+      (item) => createIncidentCard(item, lang, latest));
+    incidentPage = { list, latest, reveal };
+    if (list.length) return;
+    const empty = document.createElement("p");
+    empty.className = "empty";
+    empty.textContent = t().noMatches;
+    cards.append(empty);
+  }
 
-      const shown = sorted.filter((report) => kind === ALL || report.kind === kind);
-      grid.replaceChildren();
-      shown.forEach((report, i) => {
-        const color = REPORT_COLORS[report.kind] || "#142C4C";
-        const card = document.createElement("article");
-        card.className = "report-card";
-        card.style.animationDelay = `${Math.min(i, 14) * 50}ms`;
-        const top = document.createElement("div");
-        top.className = "report-top";
-        const when = document.createElement("span");
-        when.textContent = `${pk(report, "date")}${t().pairSep}${pk(report, "scope")}`;
-        top.append(tag(kindName(report.kind), color), when);
-        const title = document.createElement("h3");
-        title.textContent = pk(report, "title");
-        const value = document.createElement("p");
-        value.className = "report-value";
-        value.textContent = pk(report, "value");
-        const summary = document.createElement("p");
-        summary.className = "report-summary";
-        summary.textContent = pk(report, "summary");
-        const link = extLink(report.url, t().sourceLabel(report.site));
-        link.classList.add("card-link");
-        card.append(top, title, value, summary, link);
-        grid.append(card);
-      });
+  function jumpToIncident(item) {
+    // Commit a pending search before revealing the card, so it cannot disappear mid-scroll.
+    if (searchTimer) {
+      window.clearTimeout(searchTimer);
+      searchTimer = 0;
+      setFilters({ q: fbar.input.value });
     }
+    if (!incidentPage.list.includes(item)) resetFilters();
+    const card = incidentPage.reveal(incidentPage.list.indexOf(item));
+    if (!card) return;
+    const toggle = card.querySelector(".summary-toggle");
+    if (toggle.getAttribute("aria-expanded") === "false") toggle.click();
+    // Position the expanded card after pagination and any filter-driven layout changes.
+    requestAnimationFrame(() => {
+      if (!card.isConnected) return;
+      card.focus({ preventScroll: true });
+      card.scrollIntoView({ block: "start", behavior: "instant" });
+    });
+  }
 
-    draw();
+  let reportKind = ALL;
+
+  function renderReports(reports) {
+    const host = byId("report-seg");
+    host.replaceChildren();
+    for (const kind of [ALL, ...REPORT_KINDS]) {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = "chip";
+      const count = kind === ALL ? reports.length : reports.filter((report) => report.kind === kind).length;
+      button.textContent = `${kind === ALL ? t().all : kindName(kind)} ${count}`;
+      button.dataset.kind = kind;
+      button.addEventListener("click", () => {
+        if (reportKind === kind) return;
+        reportKind = kind;
+        updateReportChips();
+        renderReportCards(reports);
+      });
+      host.append(button);
+    }
+    updateReportChips();
+    renderReportCards(reports);
+  }
+
+  function updateReportChips() {
+    for (const chip of byId("report-seg").children) {
+      const active = chip.dataset.kind === reportKind;
+      chip.classList.toggle("is-on", active);
+      chip.setAttribute("aria-pressed", String(active));
+    }
+  }
+
+  function renderReportCards(reports) {
+    const shown = bySortDesc(reports.filter((report) => reportKind === ALL || report.kind === reportKind));
+    renderCardPages(byId("report-cards"), shown, REPORT_PAGE_SIZE, t().moreReports, (report) => {
+      const color = REPORT_COLORS[report.kind] || "#142C4C";
+      const card = document.createElement("article");
+      card.className = "report-card";
+      card.tabIndex = -1;
+      const top = document.createElement("div");
+      top.className = "report-top";
+      const when = document.createElement("span");
+      when.textContent = `${pk(report, "date")}${t().pairSep}${pk(report, "scope")}`;
+      top.append(tag(kindName(report.kind), color), when);
+      const title = document.createElement("h3");
+      title.textContent = pk(report, "title");
+      const value = document.createElement("p");
+      value.className = "report-value";
+      value.textContent = pk(report, "value");
+      const summary = document.createElement("p");
+      summary.className = "report-summary";
+      summary.textContent = pk(report, "summary");
+      const link = extLink(report.url, t().sourceLabel(pk(report, "site")));
+      link.classList.add("card-link");
+      card.append(top, title, value, summary, link);
+      return card;
+    });
   }
 
   function renderExtra(sources) {
@@ -1452,7 +1454,8 @@
       title.textContent = pk(source, "title");
       const meta = document.createElement("span");
       meta.className = "meta";
-      meta.textContent = source.date ? `${source.site}${t().pairSep}${t().fmtDate(source.date)}` : source.site;
+      const site = pk(source, "site");
+      meta.textContent = source.date ? `${site}${t().pairSep}${t().fmtDate(source.date)}` : site;
       card.append(title, meta);
       host.append(card);
     }
@@ -2048,13 +2051,8 @@
   }
 
   // Views that follow the shared filters. Called by setFilters and by renderAll; it never
-  // calls either of them, so it cannot loop. The ticker timer is torn down before rebuild and
-  // renderMap bumps mapToken, so late map fetches from a previous call are discarded.
+  // calls either of them. The map discards late fetches from a previous render.
   function renderFilteredViews() {
-    if (teardownTicker) {
-      teardownTicker();
-      teardownTicker = null;
-    }
     updateFilterBar();
     const list = bySortDesc(filteredIncidentList());
     // The pulse marker stays on the site-wide latest incident, not the latest match.
@@ -2121,6 +2119,14 @@
   };
   if (wideQuery.addEventListener) wideQuery.addEventListener("change", onWideChange);
   else if (wideQuery.addListener) wideQuery.addListener(onWideChange);
+
+  const onCardBreakpointChange = () => {
+    if (!state) return;
+    renderIncidents(incidentPage.list, incidentPage.latest);
+    renderReportCards(state.reports);
+  };
+  if (mobileCards.addEventListener) mobileCards.addEventListener("change", onCardBreakpointChange);
+  else if (mobileCards.addListener) mobileCards.addListener(onCardBreakpointChange);
 
   for (const button of document.querySelectorAll(".lang-switch button")) {
     button.addEventListener("click", () => setLang(button.dataset.lang));
