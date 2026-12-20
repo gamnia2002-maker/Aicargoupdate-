@@ -29,6 +29,7 @@
 </head>
 <body>
   <a class="skip" href="#main" data-i18n="skip">跳至內容</a>
+  <header id="print-brief-header" class="wrap"></header>
   <header class="site-header">
     <div class="wrap header-wrap">
       <div class="hero-bar">
@@ -81,6 +82,8 @@
             <strong data-i18n="latestRecorded">最新收錄事故</strong>
             <span id="update-latest"></span>
           </p>
+          <p id="update-added" class="update-added" hidden></p>
+          <button type="button" id="print-brief-btn" class="filter-reset" data-i18n="printBrief">列印情報摘要</button>
         </section>
       </div>
     </section>
@@ -136,6 +139,7 @@
         <h3 class="panel-title" id="h-list" data-i18n="hList">事故明細</h3>
         <div id="incident-cards" class="incident-cards"></div>
         <button type="button" class="show-more" aria-controls="incident-cards" hidden></button>
+        <div id="print-continuation"></div>
         <p class="note" data-i18n="listNote">金額以原始報導為準，多為美元；日期標示「約」或月份者，代表來源未公布確切日期。</p>
       </div>
     </section>

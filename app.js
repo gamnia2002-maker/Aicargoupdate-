@@ -34,6 +34,14 @@
 
   const I18N = {
     zh: {
+      activeFilters: "已套用篩選",
+      remove: "移除",
+      copyLink: "複製連結",
+      copied: "已複製連結",
+      copyFailed: "複製失敗，請重試",
+      printBrief: "列印情報摘要",
+      printDate: "列印日期",
+      unfiltered: "全部已收錄事故（未套用篩選）",
       sectionNav: "頁面章節",
       secOverview: "概覽",
       secTrends: "趨勢",
@@ -153,6 +161,14 @@
       fmtDate: (s) => s,
     },
     en: {
+      activeFilters: "Active filters",
+      remove: "Remove",
+      copyLink: "Copy Link",
+      copied: "Link copied",
+      copyFailed: "Copy failed, try again",
+      printBrief: "Print Intelligence Brief",
+      printDate: "Print date",
+      unfiltered: "All recorded incidents (unfiltered)",
       sectionNav: "Page sections",
       secOverview: "Overview",
       secTrends: "Trends",
@@ -369,7 +385,11 @@
       /* ignore */
     }
     applyStaticText();
-    if (state) renderAll();
+    if (state) {
+      renderAll();
+      const target = linkedIncident();
+      if (target) jumpToIncident(target, true);
+    }
   }
 
   // ---- helpers --------------------------------------------------------------
@@ -582,19 +602,13 @@
     return state.items.filter((item) => itemMatchesFilters(item, filters, skip));
   }
 
-  function stateCodesInData() {
-    const codes = new Set();
-    for (const item of state.items) for (const c of itemStateCodes(item)) if (STATE_ZH[c]) codes.add(c);
-    return [...codes].sort();
-  }
-
   function monthsInData() {
     return [...new Set(state.items.map((item) => monthKey(item.month)).filter(Boolean))].sort();
   }
 
   function createFilterStore() {
     const keys = Object.keys(DEFAULT_FILTERS);
-    const states = new Set(stateCodesInData());
+    const states = new Set(Object.keys(STATE_ZH));
     const years = new Set(yearsInData(state.items));
     const subscribers = new Set();
     let filters = Object.freeze({ ...DEFAULT_FILTERS });
@@ -643,9 +657,11 @@
     });
   }
 
-  function writeUrl() {
+  function writeUrl(clearIncident = false) {
     try {
       const url = new URL(window.location.href);
+      if (clearIncident) url.searchParams.delete("incident");
+      if (lang === "en") url.searchParams.set("lang", "en");
       filterStore.toSearchParams(url.searchParams);
       window.history.replaceState(null, "", url.pathname + url.search + url.hash);
     } catch (e) {
@@ -725,7 +741,10 @@
     const stateSelect = document.createElement("select");
     stateSelect.id = "filter-state";
     fbar.stateAll = makeOption(stateSelect, "");
-    for (const code of stateCodesInData()) fbar.stateOpts[code] = makeOption(stateSelect, code);
+    const codes = new Set(state.items.flatMap(itemStateCodes));
+    for (const code of [...codes].filter(code => STATE_ZH[code]).sort()) {
+      fbar.stateOpts[code] = makeOption(stateSelect, code);
+    }
     fbar.stateUnmapped = makeOption(stateSelect, "unmapped");
     stateSelect.addEventListener("change", () => filterStore.setFilters({ state: stateSelect.value }));
 
@@ -801,7 +820,11 @@
     toolbar.className = "filter-toolbar";
     toolbar.append(toggle, miniReset);
 
-    const results = makeField("filter-results", count, clear);
+    const active = document.createElement("div");
+    active.id = "active-filters";
+    active.setAttribute("role", "region");
+    active.setAttribute("aria-label", L.activeFilters);
+    const results = makeField("filter-results", count, active);
     host.append(toolbar, body, results);
     Object.assign(fbar, { stateSelect, monthSelect, input, count, clear, reset, toggle, miniReset });
     setFilterOpen(filterOpen);
@@ -828,6 +851,11 @@
       fbar.stateOpts[code].textContent = L.filterOpt(stateLabel(code), n);
     }
     fbar.stateUnmapped.textContent = L.filterOpt(L.filterUnmapped, byState.filter((item) => !mappedGeo(item)).length);
+    if (STATE_ZH[filters.state] && !fbar.stateOpts[filters.state]) {
+      const option = new Option(L.filterOpt(stateLabel(filters.state), 0), filters.state);
+      fbar.stateOpts[filters.state] = option;
+      fbar.stateSelect.add(option);
+    }
     fbar.stateSelect.value = filters.state;
 
     const byMonth = filteredIncidentList("month");
@@ -857,6 +885,55 @@
     fbar.miniReset.hidden = !active;
   }
 
+  function activeFilterLabels({ month, type, state, q }) {
+    const L = t();
+    return [
+      ["month", L.filterMonth, month === "undated" ? L.filterUndated : month && L.monthLabel(month)],
+      ["type", L.filterType, type !== ALL && typeName(type)],
+      ["state", L.filterState, state === "unmapped" ? L.filterUnmapped : state && stateLabel(state)],
+      ["q", L.filterSearch, q],
+    ].filter(([, , value]) => value).map(([key, label, value]) => [key, label + (lang === "en" ? ": " : "：") + value]);
+  }
+
+  function renderActiveFilters(labels) {
+    const host = byId("active-filters");
+    host.replaceChildren();
+    host.hidden = !labels.length;
+    for (const [key, label] of labels) {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = "filter-reset active-chip";
+      button.dataset.filter = key;
+      button.textContent = label + " ×";
+      button.setAttribute("aria-label", t().remove + " " + label);
+      button.onclick = () => {
+        filterStore.setFilters({ [key]: DEFAULT_FILTERS[key] });
+        (host.querySelector("button") || fbar.count).focus({ preventScroll: true });
+      };
+      host.append(button);
+    }
+    host.append(fbar.clear);
+  }
+
+  function renderPrintHeader(labels, count) {
+    const L = t();
+    const header = byId("print-brief-header");
+    const now = new Date();
+    const date = [now.getFullYear(), String(now.getMonth() + 1).padStart(2, "0"), String(now.getDate()).padStart(2, "0")].join("-");
+    const kpis = Array.from(byId("metrics").children, (tile) =>
+      tile.querySelector(".label").textContent + " " + tile.querySelector(".value").textContent);
+    header.replaceChildren();
+    for (const [tag, text] of [
+      ["h1", L.title], ["p", L.printDate + " " + date],
+      ["p", labels.length ? labels.map(([, label]) => label).join(" · ") : L.unfiltered],
+      ["p", L.filterResultCount(count, state.items.length)], ["p", kpis.join(" · ")], ["p", L.curated],
+    ]) {
+      const el = document.createElement(tag);
+      el.textContent = text;
+      header.append(el);
+    }
+  }
+
   // ---- renderers ------------------------------------------------------------
   function renderUpdateSummary(items, reports, meta) {
     const updated = byId("update-date");
@@ -864,6 +941,20 @@
     updated.textContent = meta.last_updated || t().monthsUnknown;
     byId("update-incidents").textContent = items.length;
     byId("update-reports").textContent = reports.length;
+    const added = byId("update-added");
+    const dates = [...items, ...reports].map(row => row.added_at).filter(date => /^\d{4}-\d{2}-\d{2}$/.test(date));
+    const latestDate = dates.sort().pop();
+    added.hidden = !latestDate;
+    if (latestDate) {
+      const incidents = items.filter(row => row.added_at === latestDate).length;
+      const publications = reports.filter(row => row.added_at === latestDate).length;
+      const parts = lang === "en"
+        ? [incidents && incidents + " " + plural(incidents, "incident", "incidents"), publications && publications + " " + plural(publications, "report", "reports")]
+        : [incidents && incidents + " 筆事故", publications && publications + " 篇報告"];
+      added.textContent = lang === "en"
+        ? `Latest addition (${latestDate}): ${parts.filter(Boolean).join(" and ")} added`
+        : `最近收錄（${latestDate}）：新增 ${parts.filter(Boolean).join("、")}`;
+    }
     const latest = bySortDesc(items)[0];
     byId("update-latest").textContent = latest
       ? [pk(latest, "date"), pk(latest, "cargo")].filter(Boolean).join(" · ")
@@ -1293,16 +1384,23 @@
     }).sort((a, b) => b.value - a.value);
     const max = Math.max(1, ...bars.map((bar) => bar.value));
     const host = document.getElementById("type-bars");
+    const focusedType = host.contains(document.activeElement) && document.activeElement.dataset.type;
     host.replaceChildren();
     bars.forEach((bar) => {
-      const row = document.createElement("div");
+      const row = document.createElement("button");
+      row.type = "button";
       row.className = "type-row";
+      row.dataset.type = bar.key;
+      const selected = filterStore.getState().type === bar.key;
+      row.classList.toggle("is-active", selected);
+      row.setAttribute("aria-pressed", String(selected));
+      row.onclick = () => filterStore.setFilters({ type: selected ? ALL : bar.key });
       const name = document.createElement("span");
       name.className = "type-name";
       name.textContent = bar.label;
-      const track = document.createElement("div");
+      const track = document.createElement("span");
       track.className = "bar-track";
-      const fill = document.createElement("div");
+      const fill = document.createElement("span");
       fill.className = "bar-fill";
       fill.style.width = `${(bar.value / max) * 100}%`;
       fill.style.background = TYPE_COLORS[bar.key] || "#2563EB";
@@ -1312,7 +1410,43 @@
       count.textContent = bar.display;
       row.append(name, track, count);
       host.append(row);
+      if (focusedType === bar.key) row.focus({ preventScroll: true });
     });
+  }
+
+  function copyLinkButton(id, L) {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "filter-reset copy-link-btn";
+    button.textContent = L.copyLink;
+    button.setAttribute("aria-live", "polite");
+    let timer;
+    button.onclick = async () => {
+      const url = new URL(location.pathname, location.origin);
+      if (lang === "en") url.searchParams.set("lang", "en");
+      url.searchParams.set("incident", id);
+      let copied = false;
+      try {
+        await navigator.clipboard.writeText(url.href);
+        copied = true;
+      } catch {
+        const field = document.createElement("textarea");
+        field.value = url.href;
+        field.style.position = "fixed";
+        document.body.append(field);
+        try {
+          field.focus({ preventScroll: true });
+          field.select();
+          copied = document.execCommand("copy");
+        } catch { /* Feedback below also covers browsers that deny both methods. */ }
+        field.remove();
+        button.focus({ preventScroll: true });
+      }
+      button.textContent = copied ? L.copied : L.copyFailed;
+      clearTimeout(timer);
+      timer = setTimeout(() => { button.textContent = L.copyLink; }, 2000);
+    };
+    return button;
   }
 
   let summaryId = 0;
@@ -1322,6 +1456,7 @@
     const color = TYPE_COLORS[item.type] || "#2563EB";
     const card = document.createElement("article");
     card.className = "incident-card";
+    if (item.id) card.dataset.incidentId = item.id;
     card.tabIndex = -1;
     const title = document.createElement("h3");
     title.textContent = pick(item, "cargo", language);
@@ -1363,20 +1498,30 @@
     link.classList.add("card-link");
     const footer = document.createElement("footer");
     footer.className = "card-footer";
-    footer.append(link, toggle);
+    const sourceUrl = document.createElement("span");
+    sourceUrl.className = "print-url";
+    sourceUrl.textContent = item.url;
+    footer.append(link, sourceUrl, toggle);
+    if (item.id) footer.append(copyLinkButton(item.id, L));
     card.append(title, metadata, summary, footer);
     return card;
   }
 
   // Appends pages in place so expanded summaries and existing cards keep their state.
-  function renderCardPages(grid, rows, pageSize, label, createCard) {
+  function renderCardPages(grid, rows, pageSize, label, createCard, continuation) {
     const more = grid.nextElementSibling;
     grid.replaceChildren();
+    // Stage remaining incident pages for CSS-only printing. Show More moves those same cards.
+    if (continuation) continuation.replaceChildren(...rows.map(createCard));
     let shown = 0;
 
     function show(limit) {
       const end = Math.min(limit, rows.length);
-      grid.append(...rows.slice(shown, end).map(createCard));
+      if (continuation) {
+        for (let i = shown; i < end; i++) grid.append(continuation.firstElementChild);
+      } else {
+        grid.append(...rows.slice(shown, end).map(createCard));
+      }
       shown = end;
       more.hidden = shown === rows.length;
       more.textContent = label(rows.length - shown);
@@ -1411,7 +1556,7 @@
   function renderIncidents(list, latest) {
     const cards = byId("incident-cards");
     const reveal = renderCardPages(cards, list, INCIDENT_PAGE_SIZE, t().moreIncidents,
-      (item) => createIncidentCard(item, lang, latest));
+      (item) => createIncidentCard(item, lang, latest), byId("print-continuation"));
     incidentPage = { list, latest, reveal };
     if (list.length) return;
     const active = filterStore.hasActiveFilters();
@@ -1424,7 +1569,12 @@
     cards.append(empty);
   }
 
-  function jumpToIncident(item) {
+  function linkedIncident() {
+    const id = new URLSearchParams(location.search).get("incident");
+    return id && state.items.find(item => item.id === id);
+  }
+
+  function jumpToIncident(item, deepLink = false) {
     // Commit a pending search before revealing the card, so it cannot disappear mid-scroll.
     flushSearch();
     if (!incidentPage.list.includes(item)) filterStore.reset();
@@ -1432,12 +1582,18 @@
     if (!card) return;
     const toggle = card.querySelector(".summary-toggle");
     if (toggle.getAttribute("aria-expanded") === "false") toggle.click();
-    // Position the expanded card after pagination and any filter-driven layout changes.
-    requestAnimationFrame(() => {
+    // The map above the ledger can still change the card position during initial load.
+    const scrollToCard = () => requestAnimationFrame(() => {
       if (!card.isConnected) return;
+      if (deepLink) {
+        card.classList.add("is-deep-linked");
+        setTimeout(() => card.classList.remove("is-deep-linked"), 2500);
+      }
       card.focus({ preventScroll: true });
-      card.scrollIntoView({ block: "start", behavior: "instant" });
+      card.scrollIntoView({ block: "start", behavior: deepLink && !reducedMotion.matches ? "smooth" : "instant" });
     });
+    if (deepLink && geoPromise) geoPromise.then(scrollToCard);
+    else scrollToCard();
   }
 
   let reportKind = ALL;
@@ -1711,7 +1867,7 @@
     const counts = {};
     for (const e of entries) for (const c of e.codes) counts[c] = (counts[c] || 0) + 1;
     const max = Math.max(0, ...Object.values(counts));
-    if (!max) {
+    if (!max && !STATE_ZH[filterStore.getState().state]) {
       status.textContent = L.mapEmpty;
       status.hidden = false;
       return;
@@ -1720,6 +1876,7 @@
     // The selected state is the shared state filter; "unmapped" selects nothing on the map.
     const selected = filters.state && geo.states[filters.state] ? filters.state : "";
 
+    if (selected && !counts[selected]) counts[selected] = 0;
     const levels = Math.max(1, Math.min(5, max));
     const palette = levels === 1
       ? [MAP_COUNT_COLORS[2]]
@@ -1946,7 +2103,7 @@
       return s;
     };
     scale.append(swatch(MAP_ZERO, "0"));
-    for (let level = 1; level <= levels; level += 1) {
+    for (let level = 1; max && level <= levels; level += 1) {
       let lo = 0;
       let hi = 0;
       for (let c = 1; c <= max; c += 1) {
@@ -1993,6 +2150,7 @@
       const count = document.createElement("span");
       count.className = "state-count";
       count.textContent = counts[code];
+      button.dataset.state = code;
       button.append(name, document.createTextNode(" "), count);
       button.addEventListener("click", () => toggleState(code, "chip"));
       rank.append(button);
@@ -2095,7 +2253,7 @@
       byId(id).replaceChildren();
     }
     rankEmpty.hidden = true;
-    if (!items.some(mappedGeo)) {
+    if (!items.some(mappedGeo) && !STATE_ZH[filterStore.getState().state]) {
       setStatus(L.mapEmpty);
       rankEmpty.hidden = false;
       return;
@@ -2122,13 +2280,16 @@
     const filters = filterStore.getState();
     const list = bySortDesc(filteredIncidentList());
     updateFilterBar(list.length);
+    const labels = activeFilterLabels(filters);
+    renderActiveFilters(labels);
+    renderPrintHeader(labels, list.length);
     // The pulse marker stays on the site-wide latest incident, not the latest match.
     const latest = bySortDesc(state.items.filter((item) => INCIDENT_TYPES.includes(item.type)))[0] || null;
     renderTicker(list.filter((item) => INCIDENT_TYPES.includes(item.type)).slice(0, 6));
     // Selector views ignore their own dimension so the other months and states stay clickable.
     renderMonthChart(filteredIncidentList("month"));
-    renderTypeBars(list);
-    renderMap(filters.state === "unmapped" ? list : filteredIncidentList("state"), list, lang, latest);
+    renderTypeBars(filteredIncidentList("type"));
+    renderMap(filteredIncidentList("state"), list, lang, latest);
     renderIncidents(list, latest);
   }
 
@@ -2252,18 +2413,33 @@
     state = { items, reports, meta: meta || {} };
     filterStore = createFilterStore();
     window.__AICARGO_STATE__ = Object.freeze({ filterStore });
-    filterStore.fromSearchParams(new URLSearchParams(window.location.search));
+    function restoreUrl() {
+      const params = new URLSearchParams(location.search);
+      filterStore.fromSearchParams(params);
+      const target = linkedIncident();
+      if (target && !itemMatchesFilters(target, filterStore.getState())) filterStore.reset();
+      return target;
+    }
+    let restoring = false;
+    const target = restoreUrl();
     chartYear = monthKey(filterStore.getState().month).slice(0, 4);
     filterStore.subscribe((next, previous) => {
       if (next.month !== previous.month && monthKey(next.month)) chartYear = next.month.slice(0, 4);
-      writeUrl();
+      if (restoring) return;
+      writeUrl(true);
       renderFilteredViews();
     });
     window.addEventListener("popstate", () => {
       window.clearTimeout(searchTimer);
       searchTimer = 0;
-      filterStore.fromSearchParams(new URLSearchParams(window.location.search));
-      fbar.input.value = filterStore.getState().q;
+      restoring = true;
+      lang = initialLang();
+      const incident = restoreUrl();
+      restoring = false;
+      applyStaticText();
+      renderAll();
+      writeUrl();
+      if (incident) jumpToIncident(incident, true);
     });
     writeUrl(); // drops invalid or default filter params; leaves ?lang= as is
     renderAll();
@@ -2274,6 +2450,7 @@
     showFooter();
     setupSectionNav();
     main.dataset.ready = "true";
+    if (target) jumpToIncident(target, true);
   }
 
   function showFooter() {
@@ -2300,6 +2477,15 @@
   for (const button of document.querySelectorAll(".lang-switch button")) {
     button.addEventListener("click", () => setLang(button.dataset.lang));
   }
+  window.addEventListener("beforeprint", () => {
+    if (!incidentPage) return;
+    flushSearch();
+    renderPrintHeader(activeFilterLabels(filterStore.getState()), incidentPage.list.length);
+  });
+  byId("print-brief-btn").onclick = () => {
+    flushSearch();
+    window.print();
+  };
   applyStaticText();
   boot().catch(showError);
 })();
