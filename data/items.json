@@ -1,5 +1,78 @@
 [
   {
+    "id": "2026-12-09-southern-california-nvidia-recovery",
+    "added_at": "2026-12-21",
+    "sort": "2026-12-09",
+    "date": "2026-12-09",
+    "month": "2026-12",
+    "area": "美國",
+    "place": "加州 Ontario（TA 卡車休息站報案）、Rancho Cucamonga（I-15 攔查追回）、Palmdale（追回另一輛失竊拖車）",
+    "cargo": "NVIDIA 晶片（型號未公開）",
+    "type": "追回查獲",
+    "value": "零售價估計逾 2 億美元（媒體引述警方估計值）；重罪起訴書記載失竊財物 4,194 萬美元",
+    "summary": "12 月 9 日，Ontario 警方接獲位於 4265 E. Guasti Road 的 TA 卡車休息站通報曳引車及拖車失竊，隨後在 Rancho Cucamonga 的 I-15 公路 Foothill 附近發現該車向北行駛。駕駛棄車逃逸後被捕，警方追回曳引車、拖車及車上貨物。Inland Empire 貨物竊盜專案小組循線在 Palmdale 追回另一輛失竊拖車，並阻止同一集團竊取第三批貨物。Fontana 警方 12 月 15 日宣布逮捕兩人，追回的 NVIDIA 晶片已交還指定承運人，晶片型號未公開。警方估計追回晶片的零售總值逾 2 億美元（媒體估計值）；San Bernardino County 檢察官 12 月 11 日對兩人各提起一項重罪重大竊盜罪，起訴書記載失竊財物為 4,194 萬美元，並列 Expeditors International of WA 與 SWN Trans Inc. 為被害人。兩人均不認罪。貨物起運地、原定目的地及失竊經過未公開。",
+    "site": "FreightWaves",
+    "url": "https://www.freightwaves.com/news/california-police-recover-more-than-200m-in-stolen-nvidia-chips-arrest-two",
+    "en": {
+      "date": "Dec 9, 2026",
+      "area": "United States",
+      "place": "Ontario, California (TA truck stop report), Rancho Cucamonga, California (I-15 stop and recovery), and Palmdale, California (recovery of a second stolen trailer)",
+      "cargo": "NVIDIA chips (models not disclosed)",
+      "type": "Recovery or seizure",
+      "value": "Estimated retail value exceeding US$200 million (police estimate cited by media); felony complaint lists US$41.94 million in stolen property",
+      "summary": "On Dec 9, 2026, Ontario police received a report of a stolen tractor-trailer from the TA truck stop at 4265 E. Guasti Road, then located the rig traveling northbound on Interstate 15 near Foothill in Rancho Cucamonga. The driver fled on foot and was arrested, and police recovered the truck, the trailer and its freight. The Inland Empire Cargo Theft Task Force later recovered another stolen trailer in Palmdale and prevented the same group from stealing a third load. Fontana police announced two arrests on Dec 15, and all recovered NVIDIA cargo was returned to its assigned carrier. The chip models were not disclosed. Police estimated the total retail value of the recovered chips at more than US$200 million (media estimate). On Dec 11, San Bernardino County prosecutors filed one felony grand theft count against each defendant. The complaint lists US$41.94 million in stolen property and names Expeditors International of WA and SWN Trans Inc. as alleged victims. Both defendants pleaded not guilty. Shipment origins, intended destinations and how the trailers disappeared were not disclosed."
+    },
+    "geo": {
+      "mapped": true,
+      "states": [
+        "CA"
+      ],
+      "origin": null,
+      "dest": null,
+      "note": "追回地點分屬加州三個城市，起運地與目的地未公開，不畫路線"
+    }
+  },
+  {
+    "id": "2025-11-san-jose-cincinnati-super-micro-servers",
+    "added_at": "2026-12-21",
+    "sort": "2025-11-15",
+    "date": "2025-11（日期未公開）",
+    "month": "2025-11",
+    "area": "美國",
+    "place": "加州 San Jose → 俄亥俄州 Cincinnati",
+    "cargo": "Super Micro 5U GPU 伺服器",
+    "type": "運輸竊盜",
+    "value": "380 萬美元（媒體估計值）",
+    "summary": "Bloomberg 引述 Southwest Transportation Security Council 的業界報告指出，2025 年 11 月一批價值 380 萬美元的 Super Micro 5U GPU 伺服器（媒體估計值），在自加州 San Jose 運往俄亥俄州 Cincinnati 途中失蹤。報告指出，這批伺服器疑似遭冒充合法承運人者提領，再經由假貨運經紀商網絡轉往南加州，至今尚未尋獲。Super Micro 拒絕置評。",
+    "site": "Transport Topics（Bloomberg）",
+    "url": "https://www.ttnews.com/articles/trucking-ai-hardware-thefts",
+    "en": {
+      "date": "Nov 2025 (date not disclosed)",
+      "area": "United States",
+      "place": "San Jose, California to Cincinnati, Ohio",
+      "cargo": "Super Micro 5U GPU servers",
+      "type": "Cargo theft in transit",
+      "value": "US$3.8 million (media estimate)",
+      "summary": "Bloomberg, citing an industry report from the Southwest Transportation Security Council, reported that in November 2025 a load of Super Micro 5U GPU servers worth US$3.8 million (media estimate) disappeared en route from San Jose, California, to Cincinnati, Ohio. According to the report, the servers appear to have been picked up by someone impersonating a legitimate carrier and were then sent to Southern California through a network of fake freight brokers. The servers have not been found. Super Micro declined to comment.",
+      "site": "Transport Topics (Bloomberg)"
+    },
+    "geo": {
+      "mapped": true,
+      "states": [
+        "CA",
+        "OH"
+      ],
+      "origin": {
+        "state": "CA",
+        "city": "San Jose"
+      },
+      "dest": {
+        "state": "OH",
+        "city": "Cincinnati"
+      }
+    }
+  },
+  {
     "id": "2026-12-01-san-jose-components",
     "added_at": "2026-12-14",
     "sort": "2026-12-01",
