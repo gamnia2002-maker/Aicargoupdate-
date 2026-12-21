@@ -127,6 +127,12 @@
       "lon": -97.348573,
       "census_name": "Fort Worth city",
       "geoid": "4827000"
+    },
+    "Cincinnati, OH": {
+      "lat": 39.140183,
+      "lon": -84.505829,
+      "census_name": "Cincinnati city",
+      "geoid": "3915000"
     }
   }
 }
