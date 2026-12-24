@@ -14,31 +14,35 @@ A public, bilingual (繁體中文 / English) digest of transit incidents involvi
 - D3 (`d3-array`, `d3-geo`) and `topojson-client` are vendored in `vendor/` and draw the US state map from `data/geo/us-states-albers-10m.json`.
 - All content is JSON read in the browser: `data/items.json` (incidents), `data/reports.json` (reports), `data/meta.json` (last updated date, KPI headlines, trends, extra sources), `data/geo/*` (map data and city coordinates).
 - `data/` is updated weekly (automated commits, "Add the YYYY-MM-DD weekly cargo data update"). The page computes counts, month chart, type breakdown, map and filter options from the data, so nothing in code is hard coded per week.
-- Hosting: GitHub Pages, deployed by `.github/workflows/pages.yml` on every push to `main`.
+- Static hosting via `.github/workflows/pages.yml` on every push to `main`.
 - Editor rules for `en` and `geo` fields: `docs/EDITOR_GUIDE.md`. Field reference: `README.md`.
 
-## Visual design system (Gary approved)
+## v3.0 · Liquid Glass Edition
 
-Original direction (v1): 80% Enterprise Risk Intelligence + 20% Executive Intelligence Briefing. A "Cargo Risk Intelligence Platform" look for high-tech and semiconductor executives. Visual and UX polish only: no data schema change, no change to anything in `data/`.
+Stage 2 on `feat/v3-liquid-glass` builds on checkpoint `f7e3163`. The BEYOND THE CRATE series pairs a geometric ◇ SVG mark with a deep navy header and warm amber details. Both languages share the same control styles and reading order.
 
 ### Palette
 
 | Role | Value |
 | --- | --- |
-| Hero / brand background | `#0B172A` |
-| Section titles, selected and active states | `#142C4C` |
-| Primary accent | `#2563EB` |
-| Primary text | `#0F172A` |
-| Secondary text | `#64748B` |
-| Page background | `#F1F5F9` |
-| Card background | `#FFFFFF` |
-| Borders and dividers | `#E2E8F0` |
+| Header | `#0B172A` to `#0E1722` |
+| Diamond, upper facet, accent text | `#E07A2F`, `#F59E0B`, `#9A4618` |
+| Reading surface and solid cards | `#F5F7FA`, `#FFFFFF` |
+| Primary and secondary text | `#172334`, `#475569` |
+| Section titles and dividers | `#142C4C`, `#E2E8F0` |
+
+### Tactile controls
+
+- Apple/Lumen Liquid Glass uses `--lg-sheen` with stops at 0%, 55% and 100%. A 1px navy rim at 12% opacity frames a 98% white top highlight and a 6% navy inner bottom edge. Two soft shadows at 1px and 8px give controls depth.
+- The sticky navigation uses 18px backdrop blur. Its active pill, the dark language switch, carousel arrows and map tooltip use 12px blur.
+- The glossy primary action (`查看完整明細` / `View full details`) uses white text over `#1E3E6E`, `#142C4C` and `#0B172A`, with a 34% white inner highlight.
+- Hover lifts controls 1px on hover-capable devices. Press scales to 0.97 in 90ms. Release settles over 240ms with `cubic-bezier(0.34, 1.25, 0.64, 1)`. Only transform and opacity transition. Reduced motion removes transitions and control movement.
 
 Incident category colors appear ONLY on small tags and badges, chart legends and chart marks (month chart, type bars, map routes). They are one restrained navy / blue / slate family (see `TYPE_COLORS` in `app.js`). `理賠與訴訟` (Claims and litigation) stays a neutral slate blue. Filter pills carry no colored dots.
 
 ### Typography and spacing
 
-- Google Fonts delivers Inter 400, 600 and 700 with `display=swap`. Traditional Chinese uses locally available fonts. The stack is `'Inter', 'PingFang TC', 'Hiragino Sans TC', 'Microsoft JhengHei', system-ui, -apple-system, sans-serif`.
+- The existing font stylesheet requests Inter 400, 600 and 700 with `display=swap`. Traditional Chinese uses locally available fonts. The stack ends with system sans-serif fallbacks.
 - `font-variant-numeric: tabular-nums` on every KPI and numeric value.
 - Container max-width 1280px. Side padding 32 to 48px desktop, 16px at 390px.
 - Size targets (desktop / mobile): hero title 44 to 48 / 30 to 34px, EN subtitle 20 to 24 / 16 to 18px, section title 24 to 28 / 20 to 22px, KPI number 36 to 42 / 28 to 32px, KPI label 13 to 14 / 12 to 13px, card title 18 to 20 / 17 to 18px, body 15 to 16px at line-height 1.7 (1.8 for Chinese on mobile).
@@ -47,12 +51,14 @@ Incident category colors appear ONLY on small tags and badges, chart legends and
 ### Priorities
 
 - P0: deep navy hero with bilingual toggle, last-updated date and credit; 4-column KPI cards on desktop and 2-column on a 390px phone; exact KPI numbers rendered immediately (no count-up); zero horizontal overflow and a clean filter toggle on iPhone.
-- P1: restrained month chart and type breakdown; muted blue US map with hover, focus and tap tooltip; neutral filter pills with `#142C4C` active state; editorial incident cards (date, category badge, location, cargo, loss value, summary, source link).
+- P1: restrained month chart and type breakdown; muted blue US map with hover, focus and tap tooltip; neutral filter pills with navy outlines and amber active indicators; editorial incident cards (date, category badge, location, cargo, loss value, summary, source link).
 - P2: clear separation between the incident zone and the industry news, reports and market trends zone (zone headers plus a cooler panel tint); footer with data sources note, disclaimer and credit.
 
 ### Guardrails
 
-No neon glow, glassmorphism, heavy gradients or heavy shadows. No stock photos in the hero. No invented KPIs or trends. No count-up or auto-play animations. No "LIVE" badge (the latest-incident marker is a static dot).
+僅於互動控制層採用克制之 Apple 風格液態玻璃；維持零霓虹發光。Bento 指標卡、事故與報告內文、D3 地圖與圖表均維持純白底色。`@media print` 採白底，移除漸層、背景模糊與陰影。
+
+Avoid heavy gradients and shadows. No stock photos in the hero. No invented KPIs or trends. No count-up or auto-play animations. No "LIVE" badge (the latest-incident marker is a static dot).
 
 ## Operational rules
 
@@ -80,15 +86,19 @@ No neon glow, glassmorphism, heavy gradients or heavy shadows. No stock photos i
 - Monthly chart bars expose bilingual button labels and pressed states. Enter and Space toggle the month filter and retain focus. The selected month stays in sync with the URL and filter control, including months with zero matches.
 - KPI labels balance across short lines, estimated-value labels stay together, and incident category badges align to the right. The unused hidden table is removed.
 - Incident, report, ticker and extra-reading source labels use the same bilingual field lookup as other display fields. `pick(row, "site", language)` (or the current-language `pk` wrapper) prefers a nonblank `en.site` in English and falls back to `site`. Traditional Chinese always uses `site`. Keyword search indexes both values.
-- Static Open Graph and Twitter descriptions, page type and locale metadata, and the canonical URL are in `index.html` so social and search crawlers can read them before JavaScript runs.
+- Static social preview descriptions, page type and locale metadata, and the canonical URL are in `index.html` so social and search crawlers can read them before JavaScript runs.
 
 ## Regression tests
 
+`tests/v3-liquid-glass.spec.mjs` checks the series mark and credit, control depth, solid reading surfaces, five mobile anchors, horizontal overflow, reduced motion and white-paper printing in both languages. Run the focused check with `npx playwright test tests/v3-liquid-glass.spec.mjs --project=chromium-desktop`.
+
 Run `npx playwright test` for desktop Chromium and three mobile Chromium and WebKit projects. The Playwright configuration starts a static server on port 4173 and runs with one worker. The release check uses `npx playwright test --project=chromium-desktop --project=webkit-iphone`.
 
-The suite checks both languages for runtime errors, failed local requests, overflow, ticker navigation and jumps, card pagination, summary expansion, mobile section order, keyboard chart controls, touch targets, metadata, source-name fallback and public copy. Source-name fixtures are injected through Playwright routes. The Google Fonts stylesheet is stubbed in browser tests to exercise the system fallback consistently.
+The suite checks both languages for runtime errors, failed local requests, overflow, ticker navigation and jumps, card pagination, summary expansion, mobile section order, keyboard chart controls, touch targets, metadata, source-name fallback and public copy. Source-name fixtures are injected through Playwright routes. The font stylesheet is stubbed in browser tests to exercise the system fallback consistently.
 
 ## Current version and status
+
+- v3.0 Liquid Glass Edition is in development on `feat/v3-liquid-glass`.
 
 - The 12/19 v1 redesign went live on `main` at `2d2c59d`.
 - On 2026-12-20, PR #13 (`fix/data-en-sources-and-dashes`, `42efb1c`, merge `bb99c5a`) and the mobile UX and polish changes (`fix/mobile-ux-and-polish`, `116ba52`, merge `ca2f987`) were both merged into `main` after Gary approved going live, and are live.
@@ -103,7 +113,7 @@ The suite checks both languages for runtime errors, failed local requests, overf
   - Font payload: ZH 28 reqs / 1.99 MB → 2 reqs / 54.5 KB (-97.2%); EN 15 reqs / 1.28 MB → 2 reqs / 54.5 KB (-95.6%).
   - Touch targets: key interactive controls aligned to ≥44×44 CSS px (min observed 48×44 px).
 - **Tests:** `npx playwright test` across `chromium-desktop` (1440×900), `webkit-iphone` (390×844), `chromium-small` (375×667), and `webkit-small` (375×667) in ZH & EN: **50 passed, 0 failed, 2 skipped** (desktop skips the mobile-only off-page pagination test).
-- **Tooling & usage:** Codex `gpt-6.2-sol` (reasoning effort: `medium`) — non-cached input + output: **223,138 tokens** (Run 1b: 133,383; Run 2 `$impeccable` + fixes: 89,755); total including cached input: **3,317,641 tokens** (3,094,503 cached). Claude Code: **0%**.
+- **Tooling & usage:** Codex `gpt-6.2-sol` (reasoning effort: `medium`), non-cached input + output: **223,138 tokens** (Run 1b: 133,383; Run 2 `$impeccable` + fixes: 89,755); total including cached input: **3,317,641 tokens** (3,094,503 cached). Claude Code: **0%**.
 
 
 ## v2.0 Phase 1 · Modern Intelligence
@@ -134,3 +144,10 @@ The suite checks both languages for runtime errors, failed local requests, overf
   - Playwright (`npx playwright test --workers=1` across `chromium-desktop`, `webkit-iphone`, `chromium-small`, `webkit-small`): **140 passed, 0 failed, 8 expected viewport-specific skipped** (50 unchanged `tests/site.spec.mjs` passed, 50 unchanged `tests/v2-phase1.spec.mjs` passed, 40 new `tests/v2-phase2.spec.mjs` passed).
   - Codex (`gpt-6.2-astra`, `medium`): **90,255** non-cached input + output tokens (input: 1,706,029, cached input: 1,628,914, non-cached input: 77,115, output: 13,140; total including cached: 1,719,169). Within 120,000 checkpoint and 180,000 hard stop. Claude Code: **0%**.
   - `data/`, `tests/site.spec.mjs`, and `tests/v2-phase1.spec.mjs` remain untouched (`git diff origin/main -- data/ tests/site.spec.mjs tests/v2-phase1.spec.mjs` empty). Visual inspection completed across desktop 1440, iPhone 390, deep-link, and print/PDF brief previews in `/workspace/aicargo-v2-phase2-shots/`.
+
+### v3.0 Liquid Glass Edition Verification (2026-12-24)
+
+- **Branch:** `feat/v3-liquid-glass` (PR open against `main`, awaiting Gary Chen approval before merge).
+- **Playwright full multi-device regression (`npx playwright test` across `chromium-desktop`, `webkit-iphone`, `chromium-small`, `webkit-small`):** **188 passed, 8 expected viewport-specific skipped, 0 failed** (140 existing tests + 48 new `tests/v3-liquid-glass.spec.mjs` tests).
+- **Codex (`gpt-6.3-astra`, `medium`):** **97,977** combined non-cached tokens (Stage 1: 55,732 + Stage 2: 42,245; within 150,000 cap). Claude Code: **0%**. Image generation: **0**.
+- **Redlines:** `data/` 0 changes, 0 simplified Chinese, 0 em-dashes, 0 company names, 0 external CDN additions.
