@@ -91,6 +91,15 @@
           <p id="update-added" class="update-added" hidden></p>
           <button type="button" id="print-brief-btn" class="filter-reset" data-i18n="printBrief">列印情報摘要</button>
         </section>
+        <details id="methodology-panel" class="methodology-panel">
+          <summary data-i18n="methodology">資料口徑與方法說明</summary>
+          <dl>
+            <div><dt data-i18n="sourceBasis"></dt><dd data-i18n="sourcePolicy"></dd></div>
+            <div><dt data-i18n="cadence"></dt><dd id="methodology-update"></dd></div>
+            <div><dt data-i18n="figureBasis"></dt><dd data-i18n="figurePolicy"></dd></div>
+            <div><dt data-i18n="mapBasis"></dt><dd data-i18n="mapPolicy"></dd></div>
+          </dl>
+        </details>
       </div>
     </section>
 
@@ -100,6 +109,11 @@
     </div>
 
     <section id="filter-panel" class="panel filter-panel">
+      <section id="risk-lens-panel" class="risk-lens-panel" aria-labelledby="h-risk-lens">
+        <h3 id="h-risk-lens" data-i18n="riskLens">風險觀察模式</h3>
+        <div id="risk-lenses" role="group" aria-labelledby="h-risk-lens"></div>
+        <p id="risk-lens-note" role="status"><strong></strong><span></span></p>
+      </section>
       <div id="filter-bar" class="filter-bar" role="search" aria-label="篩選事故" data-i18n-aria="filterAria"></div>
     </section>
 
@@ -184,6 +198,28 @@
         </div>
         <p class="curated" data-i18n="curated">Gary Chen 整理</p>
       </div>
+      <section id="series-collection" class="series-collection" aria-labelledby="h-series">
+        <h2 id="h-series">
+          <svg width="20" height="20" viewBox="0 0 36 36" fill="none" stroke="#E07A2F" stroke-width="3" aria-hidden="true">
+            <path d="M18 2 34 18 18 34 2 18Z"/><path d="M2 18 18 2 34 18" stroke="#F59E0B"/>
+          </svg>
+          <span data-i18n="series"></span>
+        </h2>
+        <div class="series-grid">
+          <div class="series-card" aria-current="page">
+            <strong>AI 貨損紀實｜AI Cargo Loss Ledger</strong>
+            <span class="series-badge" data-i18n="currentPage"></span>
+          </div>
+          <a class="series-card" href="https://gamnia2002-maker.github.io/beyond-the-crate/" target="_blank" rel="noopener noreferrer">
+            <strong>BEYOND THE CRATE</strong>
+            <span data-i18n="crateDescription"></span>
+          </a>
+          <a class="series-card" href="https://gamnia2002-maker.github.io/floating-solar-loss-sim/" target="_blank" rel="noopener noreferrer">
+            <strong data-i18n="solarTitle"></strong>
+            <span data-i18n="solarDescription"></span>
+          </a>
+        </div>
+      </section>
       <section id="disclaimer" class="disclaimer" aria-labelledby="h-disclaimer" tabindex="-1">
         <div class="disclaimer-col" lang="zh-Hant">
           <h2 id="h-disclaimer">免責聲明</h2>
