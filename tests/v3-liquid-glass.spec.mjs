@@ -77,7 +77,7 @@ for (const lang of ["zh", "en"]) {
         await open(page, { lang });
         const nav = page.locator(".section-nav");
         await expect(nav).toHaveCSS("position", "sticky");
-        await expect(nav).toHaveCSS("overflow-x", "auto");
+        expect(await nav.evaluate(node => node.scrollWidth <= node.clientWidth)).toBe(true);
         await nav.evaluate(el => el.scrollIntoView());
         const links = nav.getByRole("link");
         await expect(links).toHaveCount(5);

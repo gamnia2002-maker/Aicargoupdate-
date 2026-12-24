@@ -17,6 +17,13 @@ A public, bilingual (繁體中文 / English) digest of transit incidents involvi
 - Static hosting via `.github/workflows/pages.yml` on every push to `main`.
 - Editor rules for `en` and `geo` fields: `docs/EDITOR_GUIDE.md`. Field reference: `README.md`.
 
+## v3.1 · Risk Lens, Data Transparency & Series Footer
+
+- Five bilingual lenses use only incident `type` and `area`. The optional `lens` query parameter shares the filter store with type, state, month and keyword. The observation count, ledger, charts and map follow the selection. All Incidents clears the lens, while Reset clears every filter.
+- An expandable overview explains public sources, automated Monday updates, preliminary estimates and the handling of missing dates and locations. It reads `meta.last_updated` and both array lengths at render time.
+- The Gary Chen footer marks the current ledger and links to BEYOND THE CRATE and the floating solar simulator. Print omits the series, methodology and lens controls while retaining the selected lens in the brief.
+- All five sticky links fit in one row at 375px and 390px in both languages with 44px tap heights. `tests/v3.1-features.spec.mjs` checks both widths and the bilingual features.
+
 ## v3.0 · Liquid Glass Edition
 
 Stage 2 on `feat/v3-liquid-glass` builds on checkpoint `f7e3163`. The BEYOND THE CRATE series pairs a geometric ◇ SVG mark with a deep navy header and warm amber details. Both languages share the same control styles and reading order.
@@ -98,7 +105,7 @@ The suite checks both languages for runtime errors, failed local requests, overf
 
 ## Current version and status
 
-- v3.0 Liquid Glass Edition is in development on `feat/v3-liquid-glass`.
+- v3.1 is in development on `feat/v3.1-risk-lens-series`.
 
 - The 12/19 v1 redesign went live on `main` at `2d2c59d`.
 - On 2026-12-20, PR #13 (`fix/data-en-sources-and-dashes`, `42efb1c`, merge `bb99c5a`) and the mobile UX and polish changes (`fix/mobile-ux-and-polish`, `116ba52`, merge `ca2f987`) were both merged into `main` after Gary approved going live, and are live.

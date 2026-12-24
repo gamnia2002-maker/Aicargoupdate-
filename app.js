@@ -120,6 +120,29 @@
       tickerLabel: "最新事故輪播",
       noIncidents: "目前沒有事故。",
       noMatches: "目前沒有符合的事故。可調整條件，或按「重設」顯示全部。",
+      riskLens: "風險觀察模式",
+      lensCount: n => `目前符合 ${n} 筆`,
+      lenses: {
+        all: ["全部案件", "收錄範圍涵蓋貨物失竊、追回查獲及理賠與訴訟紀錄。"],
+        transit: ["在途與劫車", "在途案件分為運輸竊盜與劫車兩類。"],
+        warehouse: ["倉儲節點", "此處僅列入歸類為倉儲竊盜的案件。"],
+        recovery: ["追回與訴訟", "此處並列追回查獲與理賠、訴訟紀錄，所列金額未必是賠付金額。"],
+        "non-us": ["美國境外", "此處依地區欄位排除美國案件，美國州別地圖不涵蓋境外地點。"],
+      },
+      methodology: "資料口徑與方法說明",
+      sourceBasis: "資料來源原則",
+      sourcePolicy: "僅彙整公開新聞報導、執法機關公告及產業媒體資訊，未使用保險業者內部理賠資料。",
+      cadence: "更新節奏",
+      cadenceText: (date, n, r) => `每週一自動更新。最近更新於 ${date}，共收錄 ${n} 筆事故與 ${r} 篇產業報告。`,
+      figureBasis: "金額口徑",
+      figurePolicy: "所列金額包含媒體或警方的初步估計，部分案件未公開金額。這些數字不代表保險最終理賠金額。",
+      mapBasis: "地圖與日期繪製原則",
+      mapPolicy: "地點未公開的案件不在地圖上標示。確切日期未公開時，僅保留已知資訊，不推定日期。",
+      series: "Gary Chen 系列作品",
+      currentPage: "目前頁面",
+      crateDescription: "3D 高價設備貨損查勘模擬",
+      solarTitle: "漂浮式太陽能 3D 損失模擬",
+      solarDescription: "漂浮式太陽能電站 3D 風險與損失模擬",
       filterAria: "篩選事故",
       filterType: "類型",
       filterState: "美國州別",
@@ -254,6 +277,29 @@
       tickerLabel: "Latest incidents carousel",
       noIncidents: "There are no incidents at the moment.",
       noMatches: "No matching incidents. Adjust the filters or press Reset to show everything.",
+      riskLens: "Risk Lens",
+      lensCount: n => `${n} matching ${plural(n, "incident", "incidents")}`,
+      lenses: {
+        all: ["All Incidents", "The ledger covers cargo theft, recoveries, claims and litigation."],
+        transit: ["Transit & Hijacking", "Transit incidents include theft in transit and vehicle hijacking."],
+        warehouse: ["Warehouse & Hub", "Only incidents classified as warehouse theft appear here."],
+        recovery: ["Recovery & Litigation", "Recovery and seizure records appear alongside claims and litigation. Values may differ from payouts."],
+        "non-us": ["Non-US", "This view excludes US records by area. The state map covers US locations only."],
+      },
+      methodology: "Data Transparency & Methodology",
+      sourceBasis: "Data Source Basis",
+      sourcePolicy: "The ledger uses only public news reports, law enforcement releases and industry media. It excludes internal insurer claims data.",
+      cadence: "Update Cadence",
+      cadenceText: (date, n, r) => `Updates run automatically every Monday. Last updated ${date} with ${n} incidents and ${r} industry reports.`,
+      figureBasis: "Financial Figure Basis",
+      figurePolicy: "Reported values include preliminary estimates from media or police. Some amounts are undisclosed. Figures do not represent final insurance settlements.",
+      mapBasis: "Map & Date Policy",
+      mapPolicy: "We leave undisclosed locations off the map and never assign an exact date when the source omits it.",
+      series: "Series by Gary Chen",
+      currentPage: "Current",
+      crateDescription: "3D High-Value Cargo Loss Inspection Simulator",
+      solarTitle: "Floating Solar Loss Simulator",
+      solarDescription: "3D Floating Solar Plant Risk & Loss Simulation",
       filterAria: "Filter incidents",
       filterType: "Type",
       filterState: "US state",
@@ -545,6 +591,13 @@
   // ---- shared incident filters ---------------------------------------------
   // type: Chinese data key or ALL. state: "" | "unmapped" | USPS code. month: "" | "undated" | "YYYY-MM".
   // q: trimmed keyword. Metrics, trends, reports, extra links and the header summary ignore these.
+  const lensMatches = new Map([
+    ["all", () => true],
+    ["transit", item => item.type === "運輸竊盜" || item.type === "劫車"],
+    ["warehouse", item => item.type === "倉儲竊盜"],
+    ["recovery", item => item.type === "追回查獲" || item.type === CLAIMS_TYPE],
+    ["non-us", item => item.area !== "美國"],
+  ]);
   const DEFAULT_FILTERS = { type: ALL, state: "", month: "", q: "" };
   const Q_MAX = 200;
   let filterStore;
@@ -578,6 +631,7 @@
   // `skip` names one dimension to ignore, used for cascade counts and for views that are
   // also selectors (month chart ignores month, map ignores state).
   function itemMatchesFilters(item, filters, skip) {
+    if (filters.lens && !lensMatches.get(filters.lens)(item)) return false;
     if (skip !== "type" && filters.type !== ALL && item.type !== filters.type) return false;
     if (skip !== "state" && filters.state) {
       if (filters.state === "unmapped") {
@@ -607,14 +661,14 @@
   }
 
   function createFilterStore() {
-    const keys = Object.keys(DEFAULT_FILTERS);
+    const keys = [...Object.keys(DEFAULT_FILTERS), "lens"];
     const states = new Set(Object.keys(STATE_ZH));
     const years = new Set(yearsInData(state.items));
     const subscribers = new Set();
     let filters = Object.freeze({ ...DEFAULT_FILTERS });
 
     function setFilters(patch) {
-      const { type, state, month, q } = { ...filters, ...patch };
+      const { type, state, month, q, lens } = { ...filters, ...patch };
       const cleanedState = String(state || "").trim().toUpperCase();
       const cleanedMonth = String(month || "").trim();
       const validMonth = /^\d{4}-(0[1-9]|1[0-2])$/.test(cleanedMonth) && years.has(cleanedMonth.slice(0, 4));
@@ -624,6 +678,8 @@
         month: cleanedMonth === "undated" || validMonth ? cleanedMonth : "",
         q: String(q || "").trim().slice(0, Q_MAX),
       };
+      // Keep the original four-field state and URL when no lens is active.
+      if (lens !== "all" && lensMatches.has(lens)) next.lens = lens;
       if (keys.every((key) => next[key] === filters[key])) return;
       const previous = filters;
       filters = Object.freeze(next);
@@ -636,7 +692,7 @@
       reset() {
         window.clearTimeout(searchTimer);
         searchTimer = 0;
-        setFilters(DEFAULT_FILTERS);
+        setFilters({ ...DEFAULT_FILTERS, lens: undefined });
         if (fbar) fbar.input.value = "";
       },
       subscribe(fn) {
@@ -698,6 +754,18 @@
     const L = t();
     host.replaceChildren();
     fbar = { chips: [], stateOpts: {}, monthOpts: {} };
+
+    const lenses = byId("risk-lenses");
+    lenses.replaceChildren();
+    for (const key of lensMatches.keys()) {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = "chip";
+      button.dataset.lens = key;
+      button.textContent = L.lenses[key][0];
+      button.addEventListener("click", () => filterStore.setFilters({ lens: key }));
+      lenses.append(button);
+    }
 
     const makeLabel = (text, id, forId) => {
       const el = document.createElement(forId ? "label" : "span");
@@ -835,6 +903,16 @@
     if (!fbar) return;
     const filters = filterStore.getState();
     const L = t();
+    const lens = filters.lens || "all";
+    for (const button of byId("risk-lenses").children) {
+      const active = button.dataset.lens === lens;
+      button.classList.toggle("is-on", active);
+      button.setAttribute("aria-pressed", String(active));
+    }
+    const note = byId("risk-lens-note");
+    note.querySelector("strong").textContent = L.lensCount(shown);
+    note.querySelector("span").textContent = L.lenses[lens][1];
+
     const byType = filteredIncidentList("type");
     for (const chip of fbar.chips) {
       const n = chip.value === ALL ? byType.length : byType.filter((item) => item.type === chip.value).length;
@@ -885,9 +963,10 @@
     fbar.miniReset.hidden = !active;
   }
 
-  function activeFilterLabels({ month, type, state, q }) {
+  function activeFilterLabels({ month, type, state, q, lens }) {
     const L = t();
     return [
+      ["lens", L.riskLens, lens && L.lenses[lens][0]],
       ["month", L.filterMonth, month === "undated" ? L.filterUndated : month && L.monthLabel(month)],
       ["type", L.filterType, type !== ALL && typeName(type)],
       ["state", L.filterState, state === "unmapped" ? L.filterUnmapped : state && stateLabel(state)],
@@ -939,6 +1018,7 @@
     const updated = byId("update-date");
     updated.dateTime = meta.last_updated || "";
     updated.textContent = meta.last_updated || t().monthsUnknown;
+    byId("methodology-update").textContent = t().cadenceText(updated.textContent, items.length, reports.length);
     byId("update-incidents").textContent = items.length;
     byId("update-reports").textContent = reports.length;
     const added = byId("update-added");
@@ -2330,11 +2410,6 @@
         link.classList.toggle("is-active", i === index);
         if (i === index) link.setAttribute("aria-current", "true");
         else link.removeAttribute("aria-current");
-      }
-      const link = links[index].getBoundingClientRect();
-      const bar = nav.getBoundingClientRect();
-      if (link.left < bar.left || link.right > bar.right) {
-        nav.scrollLeft += link.left - bar.left - (nav.clientWidth - link.width) / 2;
       }
     }
 

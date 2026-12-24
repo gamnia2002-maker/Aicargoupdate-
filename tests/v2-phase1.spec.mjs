@@ -77,12 +77,11 @@ for (const [language, label] of Object.entries(copy)) {
     });
 
     for (const width of [390, 375]) {
-      test(`mobile navigation scrolls within the page at ${width}px`, async ({ page }) => {
+      test(`mobile navigation fits without scrolling at ${width}px`, async ({ page }) => {
         await page.setViewportSize({ width, height: 844 });
         await ready(page, language);
         const nav = page.locator("#section-nav");
-        await expect(nav).toHaveCSS("overflow-x", "auto");
-        expect(await nav.evaluate((node) => node.scrollWidth > node.clientWidth)).toBe(true);
+        expect(await nav.evaluate(node => node.scrollWidth <= node.clientWidth)).toBe(true);
         await expectNoOverflow(page);
         for (const link of await nav.getByRole("link").all()) {
           const { width, height } = await link.boundingBox();

@@ -378,11 +378,14 @@ main.wrap:not([hidden]) {
 }
 
 @media (max-width: 768px) {
-  :root { --gutter: 16px; }
-  .section-nav { overflow-x: auto; -webkit-overflow-scrolling: touch; scrollbar-width: none; }
-  .section-nav::-webkit-scrollbar { display: none; }
-  .section-nav-links { width: max-content; min-width: 100%; }
-  .section-nav a { border-radius: 999px; }
+  :root { --gutter: 16px; --section-gap: 24px; }
+  .section-nav-links { gap: 2px; padding: 5px 6px; }
+  .section-nav a { flex: 1 1 auto; padding-inline: 2px; }
+}
+
+@media (max-width: 640px) {
+  .section-nav a { font-size: 12px; }
+  html:lang(en) .section-nav a { font-size: clamp(11px, 3vw, 12px); }
 }
 
 .panel {
@@ -902,6 +905,8 @@ html[lang="en"] .type-row { grid-template-columns: 10.5em minmax(0, 1fr) auto; }
 }
 
 /* Glass controls share a rim and highlight. Only floating controls sample the backdrop. */
+.methodology-panel summary,
+#risk-lens-note,
 .chip,
 .filter-reset,
 .filter-toggle,
@@ -924,12 +929,12 @@ html[lang="en"] .type-row { grid-template-columns: 10.5em minmax(0, 1fr) auto; }
   box-shadow: var(--lg-highlight-dark), 0 2px 4px rgba(11, 23, 42, 0.18), 0 10px 22px -6px rgba(11, 23, 42, 0.28);
 }
 
-:is(button, .section-nav a, .filter-field select, .filter-field input) {
+:is(button, .methodology-panel summary, .section-nav a, .filter-field select, .filter-field input) {
   transition: transform var(--spring-settle-dur) var(--spring-ease);
 }
 
 @media (hover: hover) {
-  :is(button:enabled, .section-nav a, .filter-field select:enabled, .filter-field input:enabled):hover {
+  :is(button:enabled, .methodology-panel summary, .section-nav a, .filter-field select:enabled, .filter-field input:enabled):hover {
     transform: translateY(-1px);
     --lg-shadow-light: var(--lg-shadow-light-hover);
   }
@@ -951,7 +956,7 @@ html[lang="en"] .type-row { grid-template-columns: 10.5em minmax(0, 1fr) auto; }
   }
 }
 
-:is(button:enabled, .section-nav a, .filter-field select:enabled, .filter-field input:enabled):active {
+:is(button:enabled, .methodology-panel summary, .section-nav a, .filter-field select:enabled, .filter-field input:enabled):active {
   transform: scale(0.97);
   transition-duration: var(--spring-press-dur);
 }
@@ -1164,11 +1169,12 @@ html[lang="en"] .type-row { grid-template-columns: 10.5em minmax(0, 1fr) auto; }
 }
 
 @media (max-width: 768px) {
-  .incident-card,
-  .report-card,
-  .link-card { padding: 14px; }
+  .incident-card { padding: 14px; }
 
-  .report-grid, .link-grid { grid-template-columns: minmax(0, 1fr); }
+  .report-grid, .link-grid { grid-template-columns: minmax(0, 1fr); margin-inline: -8px; gap: 10px; }
+  .report-card, .link-card { padding: 12px; }
+  html:lang(en) .report-summary { line-height: 1.6; }
+  .link-card { padding-block: 8px; }
 
   .incident-card:not(.summary-expanded) .card-summary {
     display: -webkit-box;
@@ -1424,6 +1430,54 @@ html[lang="en"] .type-row { grid-template-columns: 10.5em minmax(0, 1fr) auto; }
 }
 
 /* ---- Incident filter bar ---- */
+.methodology-panel summary {
+  cursor: pointer;
+  padding: 10px 16px;
+  border-radius: 12px;
+  font-size: 0.875rem;
+  font-weight: 600;
+  min-height: 44px;
+}
+.methodology-panel summary::marker { color: var(--brand-amber-text); }
+.methodology-panel dl {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 25rem), 1fr));
+  gap: 16px 32px;
+  margin: 0;
+  padding: 20px;
+  font-size: 0.9375rem;
+  background: var(--card);
+  border-radius: 0 0 12px 12px;
+}
+.methodology-panel dt { font-weight: 700; }
+.methodology-panel dd { margin: 4px 0 0; color: var(--text-muted); }
+
+.risk-lens-panel, #risk-lenses, #risk-lens-note {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.risk-lens-panel { gap: 12px 20px; margin-bottom: 20px; }
+#h-risk-lens { margin: 0; font-size: 1rem; }
+#risk-lenses .chip { font-weight: 600; }
+#risk-lens-note {
+  width: 100%;
+  margin: 0;
+  padding: 8px 14px;
+  border-radius: 12px;
+  font-size: 0.875rem;
+  color: var(--text-muted);
+}
+#risk-lens-note strong { color: var(--brand-amber-text); font-variant-numeric: tabular-nums; }
+#risk-lens-note span { flex: 1 1 28rem; }
+@media (max-width: 640px) {
+  .risk-lens-panel { gap: 8px; margin-bottom: 12px; }
+  #risk-lenses { width: 100%; gap: 6px; }
+  #risk-lenses .chip { flex: 1 0 auto; font-size: 0.8125rem; padding-inline: 9px; }
+  #risk-lens-note { gap: 2px; font-size: 0.8125rem; }
+}
+
 .filter-panel { padding: 20px 24px; }
 
 .filter-bar {
@@ -1613,6 +1667,43 @@ html[lang="en"] .type-row { grid-template-columns: 10.5em minmax(0, 1fr) auto; }
 
 .site-footer[hidden] { display: none; }
 
+.series-collection { padding-block: 24px; border-bottom: 1px solid var(--lg-border-dark); }
+#h-series {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: white;
+  margin: 0 0 14px;
+  font-size: 1.0625rem;
+}
+.series-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr));
+  gap: 12px;
+}
+.series-card {
+  padding: 16px;
+  border: 1px solid var(--lg-border-dark);
+  border-radius: 12px;
+  background: linear-gradient(rgba(255,255,255,.07), transparent), var(--lg-surface-dark);
+  box-shadow: var(--lg-highlight-dark);
+  color: #CBD5E1;
+  text-decoration: none;
+  font-size: 0.875rem;
+  line-height: 1.5;
+}
+.series-card strong { display: block; margin-bottom: 6px; color: white; font-size: 0.9375rem; }
+a.series-card::before { content: "↗"; float: right; margin-left: 8px; }
+a.series-card:hover { border-color: var(--brand-amber-bright); }
+.series-badge {
+  display: inline-block;
+  color: var(--brand-amber-bright);
+  background: rgba(245,158,11,.09);
+  border-radius: 999px;
+  padding: 2px 9px;
+  font-size: 0.8125rem;
+}
+
 .footer-top {
   display: flex;
   flex-wrap: wrap;
@@ -1711,7 +1802,7 @@ html[lang="en"] .type-row { grid-template-columns: 10.5em minmax(0, 1fr) auto; }
 
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
-  button, .section-nav a, .filter-field select, .filter-field input { transform: none !important; }
+  button, .methodology-panel summary, .section-nav a, .filter-field select, .filter-field input { transform: none !important; }
   *, *::before, *::after {
     animation: none !important;
     transition: none !important;
@@ -1800,6 +1891,7 @@ html[lang="en"] .type-row { grid-template-columns: 10.5em minmax(0, 1fr) auto; }
   #print-brief-header { border-bottom: 2pt solid #142c4c; padding-bottom: 8pt; overflow-wrap: anywhere; }
   #print-brief-header h1 { color: #142c4c; margin: 0 0 6pt; font-size: 20pt; }
   #print-brief-header p { margin: 2pt 0; }
+  #risk-lens-panel, #methodology-panel, #series-collection,
   .site-header, #section-nav, #main > :not([aria-labelledby="h-list"]), #filter-panel,
   #print-brief-btn, .lang-switch, .copy-link-btn, .summary-toggle, .show-more, .ticker-controls,
   button, .footer-top, .skip { display: none !important; }
