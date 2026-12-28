@@ -1,5 +1,26 @@
 [
   {
+    "id": "2026-12-26-ap-ai-chip-heists",
+    "added_at": "2026-12-28",
+    "sort": "2026-12-26",
+    "date": "2026-12-26",
+    "kind": "媒體調查",
+    "scope": "美國",
+    "title": "AP：竊賊鎖定 AI 熱潮下的高價晶片貨載，Overhaul 稱資料中心設備貨物竊盜自 2024 年增加 34%",
+    "value": "資料中心設備貨物竊盜自 2024 年增加 34%；約 60% 至 70% 遭竊 AI 供應鏈貨物流出美國（Overhaul 估計）",
+    "summary": "美聯社專題指出，竊盜日益鎖定 AI 供應鏈，案件多在加州，手法常是直接自倉庫或卡車取走高價晶片、伺服器與其他零組件。Overhaul 10 月報告稱，美國資料中心設備貨物竊盜自 2024 年增加 34%。Overhaul 情報與應變總監 Danny Ramon 表示，竊案愈來愈多由資源充足、人力龐大並連結全球黑市網絡的組織犯罪集團所為；Overhaul 估計約 60% 至 70% 遭竊 AI 供應鏈貨物流出美國，晶片在非法市場售價可達合法價格兩到三倍。Southwest Transportation Security Council 主席 JJ Coughlin 稱這類案件屬計畫性、鎖定特定貨載的竊盜，而非隨機下手。CargoNet 營運副總裁 Keith Lewis 指出，犯罪者可購買合法貨運公司執照，甚至取得既有銀行帳戶、網域與電子郵件，以便取得運送合約後提貨失聯。文中提到的 12 月南加州 NVIDIA 晶片追回、8 月約 1,140 萬美元 NVIDIA 硬體失蹤，以及護衛車遭追撞等個案，本站已另以事故條目收錄，不在此重複列為新事故。",
+    "site": "1News（AP）",
+    "url": "https://www.1news.co.nz/2026/12/26/thieves-cash-in-on-ai-boom-with-multimillion-dollar-chip-heists/",
+    "en": {
+      "date": "Dec 26, 2026",
+      "scope": "United States",
+      "title": "AP: thieves target high-value chip loads in the AI boom, as Overhaul reports a 34% rise in data center equipment cargo thefts since 2024",
+      "value": "Data center equipment cargo thefts up 34% since 2024; about 60% to 70% of stolen AI supply chain goods leave the United States (Overhaul estimate)",
+      "summary": "An Associated Press feature reports that thefts have increasingly targeted the AI supply chain, mostly in California, often by taking high-value chips, servers and other components straight from warehouses or trucks. An October report by Overhaul says cargo thefts of data center equipment rose 34% since 2024. Danny Ramon, Overhaul's director of intelligence and response, said the thefts are increasingly carried out by well-resourced organized crime groups with large manpower, linked into a global black market network. Overhaul estimates that roughly 60% to 70% of stolen AI supply chain goods are leaving the country, and that chips can sell on illegal markets for two or three times their legal price. JJ Coughlin, chairman of the Southwest Transportation Security Council, said these are planned thefts of targeted loads rather than opportunistic crimes. Keith Lewis, vice president of operations at CargoNet, said perpetrators can buy the licensure of a legitimate shipping company and, for an extra fee, access existing bank accounts, website domains and emails, then take shipping contracts, collect the goods and disappear. The December Southern California NVIDIA chip recovery, the August disappearance of about US$11.4 million of NVIDIA hardware, and escort vehicle rammings mentioned in the article are already recorded as incidents on this site and are not added again here.",
+      "site": "1News (Associated Press)"
+    }
+  },
+  {
     "id": "2026-11-28-california-post-ai-thefts",
     "added_at": "2026-12-07",
     "sort": "2026-11-28",
