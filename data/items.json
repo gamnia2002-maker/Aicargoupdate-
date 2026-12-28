@@ -1,5 +1,36 @@
 [
   {
+    "id": "2026-12-21-california-arizona-electronics-indictment",
+    "added_at": "2026-12-28",
+    "sort": "2026-12-21",
+    "date": "2026-12-21（起訴）",
+    "month": "2026-12",
+    "area": "美國",
+    "place": "加州與亞利桑那州倉庫及貨運卡車",
+    "cargo": "電腦、顯示卡與電腦零組件",
+    "type": "倉儲竊盜",
+    "value": "逾 820 萬美元，另 520 萬美元未遂（起訴書指控金額）",
+    "summary": "聯邦大陪審團起訴 15 人，罪名含共謀、州際及國際貨物竊盜，以及共謀 Hobbs Act 強盜；司法部稱指控行為橫跨六年。9 人已具名，另 6 人在逃並有逮捕令。檢察官指控目標為加州與亞利桑那州存放電腦、顯示卡與其他電腦零組件的倉庫及貨運卡車；嫌犯事先勘察後以斷線鉗等工具侵入。最早指控行為在 2020 至 2022 年，其間 5 名被告涉嫌共謀多起貨物竊盜。最大案件之一為 2024 年 12 月加州 Burlingame 倉庫 700 萬美元電子產品竊案（起訴書指控金額）。本站 2025-11-05 加州灣區起訴條目已記載同一 Burlingame 倉庫案（該則來源寫 704 萬美元 NVIDIA 晶片），本次為擴大起訴，Burlingame 損失不宜重複計算。2025 年 2 月至 10 月，14 名被告涉嫌以類似手法侵入多輛卡車與倉庫，含芝加哥地區倉庫逾 500 萬美元電子產品未遂。檢察官稱 14 人中有 11 人另於 2025 年 4 月至 6 月共謀 Hobbs Act 強盜。另有一案鎖定運送中卡車：卡車在物流中心入口等候時，集團進入車廂將貨物搬上白色貨廂車；司機試圖阻止時，一名嫌犯伸手向腰際並威脅司機。已具名被告為 Jack Louis Chamorro、Johnathan Chamorro、Joao Chamorro、Chany Libanes Bravo、Galo Chamorro、Hector Zayas-Vega、Rene Turcios、Cristian Mendoza-Valencia 與 Jennifer Prado-Flores（又名 Jennifer Chamorro）。被告訂於 2027 年 1 月 13 日在美國聯邦地區法官 Haywood S. Gilliam Jr. 前召開狀況審理庭。以上均為起訴指控，尚未定罪。",
+    "site": "New York Post",
+    "url": "https://nypost.com/2026/12/21/us-news/feds-bust-massive-california-cargo-theft-ring-with-8m-in-stolen-goods/",
+    "en": {
+      "date": "Dec 21, 2026 (indictment)",
+      "area": "United States",
+      "place": "Warehouses and freight trucks in California and Arizona",
+      "cargo": "Computers, graphics cards and other computer parts",
+      "type": "Warehouse theft",
+      "value": "More than US$8.2 million, plus US$5.2 million attempted (alleged in the indictment)",
+      "summary": "A federal grand jury indicted 15 people on charges including conspiracy, theft from interstate and foreign shipments, and conspiracy to commit Hobbs Act robbery. The Department of Justice said the alleged conduct spanned six years. Nine defendants have been named, and six others remain at large with active arrest warrants. Prosecutors allege the targets were warehouses and freight trucks across California and Arizona holding computers, graphics cards and other computer parts. The suspects allegedly scouted warehouses and trucks and used bolt cutters and other tools to get in. The earliest alleged activity ran from 2020 to 2022, when five defendants allegedly conspired to commit numerous cargo thefts. Among the biggest alleged heists was a US$7 million electronics theft from a Burlingame, California warehouse in December 2024 (amount alleged in the indictment). This site's Nov 5, 2025 Bay Area indictment entry already records the same Burlingame warehouse case, citing US$7.04 million of NVIDIA chips from that earlier source. The December 2026 case is an expanded indictment, and the Burlingame loss should not be counted twice. Between February and October 2025, 14 defendants allegedly burglarized multiple trucks and warehouses in similar schemes, including an attempted theft of more than US$5 million in electronics from a Chicago area warehouse. Prosecutors say 11 of those 14 defendants also conspired to commit Hobbs Act robbery between April and June 2025. In one alleged incident, the group targeted a truck in transit. While the truck waited at the entrance of a logistics center, they allegedly entered the back and loaded its contents into a white cargo van. When the driver tried to stop them, one suspect allegedly reached for his waistband and threatened him. The named defendants are Jack Louis Chamorro, Johnathan Chamorro, Joao Chamorro, Chany Libanes Bravo, Galo Chamorro, Hector Zayas-Vega, Rene Turcios, Cristian Mendoza-Valencia and Jennifer Prado-Flores, also known as Jennifer Chamorro. The defendants are due before U.S. District Judge Haywood S. Gilliam Jr. on Jan 13, 2027, for a status conference. These are indictment allegations, and the defendants have not been convicted."
+    },
+    "geo": {
+      "mapped": true,
+      "states": ["CA", "AZ"],
+      "origin": null,
+      "dest": null,
+      "note": "起訴案涉及加州與亞利桑那州多處倉庫及貨運卡車，無單一運輸起訖，不畫路線"
+    }
+  },
+  {
     "id": "2026-12-09-southern-california-nvidia-recovery",
     "added_at": "2026-12-21",
     "sort": "2026-12-09",
@@ -10,7 +41,7 @@
     "cargo": "NVIDIA 晶片（型號未公開）",
     "type": "追回查獲",
     "value": "零售價估計逾 2 億美元（媒體引述警方估計值）；重罪起訴書記載失竊財物 4,194 萬美元",
-    "summary": "12 月 9 日，Ontario 警方接獲位於 4265 E. Guasti Road 的 TA 卡車休息站通報曳引車及拖車失竊，隨後在 Rancho Cucamonga 的 I-15 公路 Foothill 附近發現該車向北行駛。駕駛棄車逃逸後被捕，警方追回曳引車、拖車及車上貨物。Inland Empire 貨物竊盜專案小組循線在 Palmdale 追回另一輛失竊拖車，並阻止同一集團竊取第三批貨物。Fontana 警方 12 月 15 日宣布逮捕兩人，追回的 NVIDIA 晶片已交還指定承運人，晶片型號未公開。警方估計追回晶片的零售總值逾 2 億美元（媒體估計值）；San Bernardino County 檢察官 12 月 11 日對兩人各提起一項重罪重大竊盜罪，起訴書記載失竊財物為 4,194 萬美元，並列 Expeditors International of WA 與 SWN Trans Inc. 為被害人。兩人均不認罪。貨物起運地、原定目的地及失竊經過未公開。",
+    "summary": "12 月 9 日，Ontario 警方接獲位於 4265 E. Guasti Road 的 TA 卡車休息站通報曳引車及拖車失竊，隨後在 Rancho Cucamonga 的 I-15 公路 Foothill 附近發現該車向北行駛。駕駛棄車逃逸後被捕，警方追回曳引車、拖車及車上貨物。Inland Empire 貨物竊盜專案小組循線在 Palmdale 追回另一輛失竊拖車，並阻止同一集團竊取第三批貨物。Fontana 警方 12 月 15 日宣布逮捕兩人，追回的 NVIDIA 晶片已交還指定承運人，晶片型號未公開。警方估計追回晶片的零售總值逾 2 億美元（媒體估計值）；San Bernardino County 檢察官 12 月 11 日對兩人各提起一項重罪重大竊盜罪，起訴書記載失竊財物為 4,194 萬美元，並列 Expeditors International of WA 與 SWN Trans Inc. 為被害人。兩人均不認罪。ABC7 Los Angeles 12 月 22 日報導開庭內容：Amrinder Singh（25 歲）與 Partap Rana Banu（36 歲）出庭；檢察官指出提貨時使用假證件，自 Carson 貨場提領原定運往內華達州 Reno 的 NVIDIA 晶片。因貨載價值高，另有保全護衛車隨行。Rana 隨即偏離約定路線，改走 10 號高速公路東向；保全人員發現兩輛黑色休旅車跟隨，致電 Rana 未獲接聽。Rana 向保全表示在卡車休息站用餐，但停留時間異常長，使 Singh 得以開走載有 NVIDIA 晶片的曳引車與拖車。San Bernardino County Superior Court 法官 Joni I. Sinclair 以逃亡風險為由，將兩人保釋金各提高至 50 萬美元。",
     "site": "FreightWaves",
     "url": "https://www.freightwaves.com/news/california-police-recover-more-than-200m-in-stolen-nvidia-chips-arrest-two",
     "en": {
@@ -20,7 +51,7 @@
       "cargo": "NVIDIA chips (models not disclosed)",
       "type": "Recovery or seizure",
       "value": "Estimated retail value exceeding US$200 million (police estimate cited by media); felony complaint lists US$41.94 million in stolen property",
-      "summary": "On Dec 9, 2026, Ontario police received a report of a stolen tractor-trailer from the TA truck stop at 4265 E. Guasti Road, then located the rig traveling northbound on Interstate 15 near Foothill in Rancho Cucamonga. The driver fled on foot and was arrested, and police recovered the truck, the trailer and its freight. The Inland Empire Cargo Theft Task Force later recovered another stolen trailer in Palmdale and prevented the same group from stealing a third load. Fontana police announced two arrests on Dec 15, and all recovered NVIDIA cargo was returned to its assigned carrier. The chip models were not disclosed. Police estimated the total retail value of the recovered chips at more than US$200 million (media estimate). On Dec 11, San Bernardino County prosecutors filed one felony grand theft count against each defendant. The complaint lists US$41.94 million in stolen property and names Expeditors International of WA and SWN Trans Inc. as alleged victims. Both defendants pleaded not guilty. Shipment origins, intended destinations and how the trailers disappeared were not disclosed."
+      "summary": "On Dec 9, 2026, Ontario police received a report of a stolen tractor-trailer from the TA truck stop at 4265 E. Guasti Road, then located the rig traveling northbound on Interstate 15 near Foothill in Rancho Cucamonga. The driver fled on foot and was arrested, and police recovered the truck, the trailer and its freight. The Inland Empire Cargo Theft Task Force later recovered another stolen trailer in Palmdale and prevented the same group from stealing a third load. Fontana police announced two arrests on Dec 15, and all recovered NVIDIA cargo was returned to its assigned carrier. The chip models were not disclosed. Police estimated the total retail value of the recovered chips at more than US$200 million (media estimate). On Dec 11, San Bernardino County prosecutors filed one felony grand theft count against each defendant. The complaint lists US$41.94 million in stolen property and names Expeditors International of WA and SWN Trans Inc. as alleged victims. Both defendants pleaded not guilty. ABC7 Los Angeles reported court details on Dec 22, 2026. Amrinder Singh, 25, and Partap Rana Banu, 36, appeared in court. Prosecutors said a fake ID was used to pick up a shipment of NVIDIA chips from a depot in Carson that was supposed to go to Reno, Nevada. Because of the high value of the load, a security escort vehicle accompanied the truck. Rana almost immediately left the agreed route and took the 10 Freeway east. Security staff noticed two black SUVs following and tried to call Rana, who did not answer. Rana told security he had stopped at a truck stop for food, but allegedly stayed an unusually long time, giving Singh an opportunity to take the tractor-trailer loaded with NVIDIA chips. San Bernardino County Superior Court Judge Joni I. Sinclair raised bail for both defendants to US$500,000, citing flight risk."
     },
     "geo": {
       "mapped": true,

@@ -1,5 +1,26 @@
 [
   {
+    "id": "2026-12-26-ap-ai-chip-heists",
+    "added_at": "2026-12-28",
+    "sort": "2026-12-26",
+    "date": "2026-12-26",
+    "kind": "媒體調查",
+    "scope": "美國",
+    "title": "AP：AI 晶片貨載竊案升溫，Overhaul 稱資料中心設備貨物竊盜自 2024 年增加 34%",
+    "value": "自 2024 年增加 34%；約 60% 至 70% 遭竊 AI 供應鏈貨物流出美國（Overhaul 估計）",
+    "summary": "美聯社專題指出，竊盜日益鎖定 AI 供應鏈，案件多在加州，常直接自倉庫或卡車取走晶片、伺服器與零組件。Overhaul 10 月報告稱，美國資料中心設備貨物竊盜自 2024 年增加 34%。Danny Ramon 表示竊案多由組織犯罪集團所為；Overhaul 估計約 60% 至 70% 遭竊 AI 供應鏈貨物流出美國，黑市售價可達合法價格兩到三倍。JJ Coughlin 稱屬計畫性、鎖定特定貨載的竊盜。Keith Lewis 指出犯罪者可購買合法貨運公司執照後提貨失聯。文中 12 月南加州 NVIDIA 追回、8 月約 1,140 萬美元 NVIDIA 硬體失蹤及護衛車遭追撞等個案，本站已收錄，不重複列為新事故。",
+    "site": "1News（AP）",
+    "url": "https://www.1news.co.nz/2026/12/26/thieves-cash-in-on-ai-boom-with-multimillion-dollar-chip-heists/",
+    "en": {
+      "date": "Dec 26, 2026",
+      "scope": "United States",
+      "title": "AP: AI chip cargo thefts rise, and Overhaul reports a 34% increase since 2024",
+      "value": "Up 34% since 2024; about 60% to 70% of stolen AI supply chain goods leave the United States (Overhaul estimate)",
+      "summary": "An Associated Press feature reports that thefts increasingly target the AI supply chain, mostly in California, often by taking chips, servers and components from warehouses or trucks. Overhaul's October report says U.S. cargo thefts of data center equipment rose 34% since 2024. Danny Ramon said organized crime groups increasingly carry out the thefts. Overhaul estimates that roughly 60% to 70% of stolen AI supply chain goods leave the country, and that chips can sell on illegal markets for two or three times the legal price. JJ Coughlin said these are planned thefts of targeted loads. Keith Lewis said criminals can buy a legitimate carrier's licensure, then collect goods and disappear. The December Southern California NVIDIA recovery, the August loss of about US$11.4 million of NVIDIA hardware, and escort rammings mentioned in the article are already listed as incidents on this site.",
+      "site": "1News (Associated Press)"
+    }
+  },
+  {
     "id": "2026-11-28-california-post-ai-thefts",
     "added_at": "2026-12-07",
     "sort": "2026-11-28",
