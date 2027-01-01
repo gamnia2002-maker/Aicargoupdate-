@@ -103,6 +103,47 @@ Run `npx playwright test` for desktop Chromium and three mobile Chromium and Web
 
 The suite checks both languages for runtime errors, failed local requests, overflow, ticker navigation and jumps, card pagination, summary expansion, mobile section order, keyboard chart controls, touch targets, metadata, source-name fallback and public copy. Source-name fixtures are injected through Playwright routes. The font stylesheet is stubbed in browser tests to exercise the system fallback consistently.
 
+## 影片區 / Videos
+
+- **Status:** Implemented on `feat/video-section`, awaiting Gary Chen's approval before merging to `main` and deploying.
+- Located after the existing news sections and before the footer. The sticky navigation includes `影片區` / `Videos`, linking to `#sec-videos`. Six links remain in one row on desktop and mobile.
+- `videos.js` and `videos.css` render `data/videos.json`, a JSON array sorted newest first by `date`. Six videos are shown initially on wider screens and three on screens up to 640px, with a button to show more.
+- Players are created only when a visitor opens a card. Opening does not start playback; the visitor uses the player controls. Closing removes the player and stops playback. Both 16:9 and 9:16 videos play inline.
+- Weekly news updates must leave `data/videos.json` and `media/videos/` unchanged.
+- GitHub Pages and Cloudflare Pages (https://aicargoupdate.pages.dev) both deploy from `main`.
+- Tests: `tests/videos.spec.mjs`.
+
+- **Verification:** Across all four Playwright projects, the full run had 262 passed, 8 skipped and 2 failed. Both failures were the 375px English page height limit: the existing page alone measured 15,941px. The height test now preserves the 16,000px limit for existing content and separately limits the video section. The six mobile pagination tests and the video tests passed when rerun after that adjustment.
+
+### 新增一部影片
+
+只需在 `data/videos.json` 的陣列中加入一筆資料，不必修改程式。自架影片與封面圖另存到 `media/videos/`；使用 YouTube 時，可直接在資料中填入網址。封面可留空字串，畫面會顯示深藍底的預設封面。
+
+範例（請換成實際影片的內容）：
+
+```json
+{
+  "id": "2027-01-05-unique-video",
+  "title_zh": "影片中文標題",
+  "title_en": "English video title",
+  "summary_zh": "影片中文簡介",
+  "summary_en": "English video summary",
+  "category": "保險知識",
+  "date": "2027-01-05",
+  "duration": "1:30",
+  "orientation": "16:9",
+  "poster": "media/videos/2027-01-05-unique-video.jpg",
+  "source": "https://www.youtube.com/embed/VIDEO_ID_11"
+}
+```
+
+1. 自架影片：將 MP4 與封面圖複製到 `media/videos/`。MP4 建議控制在 20 MB 以下，使用 H.264 影像與 AAC 音訊，並啟用 fast start。Cloudflare Pages 單一檔案上限為 25 MB，GitHub Pages 為 100 MB。較大或較長的影片請上傳到 YouTube，設為「不公開」（unlisted），並允許嵌入。
+2. 在 `data/videos.json` 中加入上面格式的一筆資料。每個 `id` 都必須唯一。`category` 固定填 `AI 新聞` 或 `保險知識`；`date` 為 `YYYY-MM-DD`；`orientation` 為 `16:9` 或 `9:16`。
+3. `source` 可填自架相對路徑（例如 `media/videos/example.mp4`）、YouTube 嵌入網址（例如 `https://www.youtube.com/embed/VIDEO_ID_11`）或 Vimeo 嵌入網址（例如 `https://player.vimeo.com/video/123456789`）。也支援一般 YouTube 觀看、Shorts、youtu.be 與 Vimeo 分享連結。本機路徑開頭不要加 `/`，檔名請用英文字母、數字、底線或連字號，才能同時在 GitHub Pages 子目錄與 Cloudflare Pages 使用。
+4. 選填欄位 `references` 可列出原始報導，連結會顯示在播放視窗中。格式為 `"references": [{"label": "媒體名稱 (2027-01-01)", "url": "https://example.com/article"}]`，只接受 HTTPS 連結。
+5. 移除一支影片時，刪除 `data/videos.json` 中對應的那一筆。陣列為 `[]` 時會顯示尚無影片的訊息。
+6. 本機預覽並執行 `npx playwright test tests/videos.spec.mjs`。經 Gary 核准後合併至 `main`，兩邊網站會自動部署。
+
 ## Current version and status
 
 - v3.1 is in development on `feat/v3.1-risk-lens-series`.

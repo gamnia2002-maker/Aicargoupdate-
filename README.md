@@ -74,6 +74,10 @@ python3 -m http.server 8080
 | `site` | 來源名稱。 |
 | `url` | 來源連結。 |
 
+## 新增影片
+
+在 `data/videos.json` 新增一筆資料即可。欄位格式、自架 MP4 與 YouTube／Vimeo 的設定方式見 [PROJECT_NOTES.md](PROJECT_NOTES.md#新增一部影片)。
+
 ## 更新日期與延伸閱讀
 
 `data/meta.json`：

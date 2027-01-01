@@ -26,6 +26,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&amp;display=swap">
   <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="videos.css">
 </head>
 <body>
   <a class="skip" href="#main" data-i18n="skip">跳至內容</a>
@@ -71,6 +72,7 @@
       <a href="#sec-geography" data-i18n="secGeography">地理分布</a>
       <a href="#sec-incidents" data-i18n="secIncidents">事故紀錄</a>
       <a href="#sec-insights" data-i18n="secInsights">產業洞察</a>
+      <a href="#sec-videos" data-i18n="secVideos">影片區</a>
     </div>
   </nav>
   <main id="main" class="wrap bento-grid" tabindex="-1" hidden>
@@ -189,6 +191,45 @@
     </section>
   </main>
 
+  <section id="sec-videos" class="wrap video-section" aria-labelledby="h-videos" hidden>
+    <div class="video-heading">
+      <div>
+        <h2 id="h-videos" class="section-heading" tabindex="-1">影片區</h2>
+        <p id="video-intro" class="zone-desc">掌握 AI 產品運輸新聞與貨運保險知識。</p>
+      </div>
+      <p id="video-count" class="video-count" aria-live="polite"></p>
+    </div>
+    <div id="video-filters" class="chips video-filters" role="group" aria-label="依類別篩選影片">
+      <button type="button" class="chip is-on" data-video-filter="all" aria-pressed="true">全部</button>
+      <button type="button" class="chip" data-video-filter="AI 新聞" aria-pressed="false">AI 新聞</button>
+      <button type="button" class="chip" data-video-filter="保險知識" aria-pressed="false">保險知識</button>
+    </div>
+    <ul id="video-grid" class="video-grid" hidden></ul>
+    <p id="video-status" class="panel video-status" role="status" hidden></p>
+    <button type="button" id="video-retry" class="chip" hidden>重新載入</button>
+    <button type="button" id="video-more" class="show-more video-more" aria-controls="video-grid" hidden>顯示更多影片</button>
+  </section>
+
+  <dialog id="video-dialog" class="video-dialog" aria-labelledby="video-dialog-title" aria-describedby="video-dialog-summary">
+    <div class="video-window">
+      <div class="video-dialog-top">
+        <span class="video-dialog-brand">AI Cargo Loss Ledger</span>
+        <button type="button" id="video-dialog-close" class="video-close" aria-label="關閉影片">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
+        </button>
+      </div>
+      <div class="video-stage-wrap"><div id="video-stage" class="video-stage"></div></div>
+      <div class="video-dialog-info">
+        <p id="video-dialog-error" class="video-dialog-error" role="alert" hidden></p>
+        <div id="video-dialog-meta" class="video-meta"></div>
+        <h3 id="video-dialog-title"></h3>
+        <p id="video-dialog-summary"></p>
+        <div id="video-dialog-references" class="video-references" hidden></div>
+      </div>
+    </div>
+  </dialog>
+
+
   <footer id="site-footer" class="site-footer" hidden>
     <div class="wrap footer-wrap">
       <div class="footer-top">
@@ -236,5 +277,6 @@
   <script src="vendor/d3-geo.min.js" defer></script>
   <script src="vendor/topojson-client.min.js" defer></script>
   <script src="app.js" defer></script>
+  <script src="videos.js" defer></script>
 </body>
 </html>

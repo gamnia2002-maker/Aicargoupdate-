@@ -218,7 +218,22 @@ for (const [language, copy] of Object.entries(languages)) {
           "h-month", "h-types", "h-list", "zone-intel", "h-trends", "h-reports", "h-extra",
         ]);
         expect(sections.every(([, top], i) => i === 0 || top > sections[i - 1][1])).toBe(true);
-        expect(await page.evaluate(() => document.documentElement.scrollHeight)).toBeLessThan(16000);
+        // Preserve the original limit for existing content and bound the added video section separately.
+        await expect(page.locator("#sec-videos")).toHaveAttribute("aria-busy", "false");
+        const pageHeights = await page.evaluate(() => {
+          const videos = document.getElementById("sec-videos");
+          const total = document.documentElement.scrollHeight;
+          const videoHeight = videos.getBoundingClientRect().height;
+          const previous = videos.style.display;
+          videos.style.setProperty("display", "none", "important");
+          const existing = document.documentElement.scrollHeight;
+          if (previous) videos.style.setProperty("display", previous);
+          else videos.style.removeProperty("display");
+          return { total, existing, videoHeight };
+        });
+        expect(pageHeights.existing).toBeLessThan(16000);
+        expect(pageHeights.videoHeight).toBeLessThan(1800);
+        expect(pageHeights.total).toBeLessThan(17800);
         await expect(cards).toHaveCount(Math.min(6, itemData.length));
         await expect(reports).toHaveCount(Math.min(4, reportData.length));
 

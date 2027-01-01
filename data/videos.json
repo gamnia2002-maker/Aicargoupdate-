@@ -1,0 +1,38 @@
+[
+  {
+    "id": "2027-01-01-ai-server-fake-total-loss",
+    "title_zh": "AI 伺服器假全損真轉售",
+    "title_en": "AI Servers: Fake Total Loss, Real Resale",
+    "summary_zh": "南韓傳出「放火掩護」走私 AI 伺服器的說法（未經證實）。保險公司處理 AI 伺服器全損將更嚴格，出險後請保全殘骸並逐台核對序號。",
+    "summary_en": "Unverified claims allege AI servers in South Korea were \"burned\" on paper and resold. Expect stricter total loss reviews: secure the wreckage and match every serial number.",
+    "category": "AI 新聞",
+    "date": "2027-01-01",
+    "duration": "2:18",
+    "orientation": "9:16",
+    "poster": "media/videos/ai-server-fake-total-loss.webp",
+    "source": "media/videos/ai-server-fake-total-loss.mp4",
+    "references": [
+      {
+        "label": "The Information (2026-12-22), via SBS News English",
+        "url": "https://news.sbs.co.kr/english/article.do?news_id=N1008906844"
+      },
+      {
+        "label": "Tom's Hardware (2026-12-24)",
+        "url": "https://www.tomshardware.com/tech-industry/data-centers/nvidia-servers-that-were-destroyed-in-a-fire-reportedly-turn-up-in-china-in-great-condition-smugglers-may-have-found-a-way-to-bypass-export-controls"
+      }
+    ]
+  },
+  {
+    "id": "2026-12-10-california-ai-server-theft",
+    "title_zh": "損失藏在正常裡",
+    "title_en": "Losses Can Hide in a Routine Pickup",
+    "summary_zh": "南加州竊賊假扮司機提走 AI 伺服器。交貨前請確認提貨人身分。",
+    "summary_en": "Thieves posing as truck drivers are collecting AI servers in Southern California. Verify who is collecting your cargo and review theft and fraud coverage.",
+    "category": "AI 新聞",
+    "date": "2026-12-10",
+    "duration": "1:18",
+    "orientation": "9:16",
+    "poster": "media/videos/california-ai-server-theft.jpg",
+    "source": "media/videos/california-ai-server-theft.mp4"
+  }
+]
