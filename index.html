@@ -29,7 +29,7 @@
   <link rel="stylesheet" href="videos.css">
 </head>
 <body>
-  <a class="skip" href="#main" data-i18n="skip">跳至內容</a>
+  <a class="skip" href="#sec-videos" data-i18n="skip">跳至內容</a>
   <header id="print-brief-header" class="wrap"></header>
   <header class="site-header">
     <div class="wrap header-wrap">
@@ -67,14 +67,33 @@
   </noscript>
   <nav id="section-nav" class="section-nav" aria-label="頁面章節" data-i18n-aria="sectionNav" hidden>
     <div class="wrap section-nav-links">
-      <a href="#sec-overview" class="is-active" aria-current="true" data-i18n="secOverview">概覽</a>
+      <a href="#sec-videos" class="is-active" aria-current="true" data-i18n="secVideos">影片區</a>
+      <a href="#sec-overview" data-i18n="secOverview">概覽</a>
       <a href="#sec-trends" data-i18n="secTrends">趨勢</a>
       <a href="#sec-geography" data-i18n="secGeography">地理分布</a>
       <a href="#sec-incidents" data-i18n="secIncidents">事故紀錄</a>
       <a href="#sec-insights" data-i18n="secInsights">產業洞察</a>
-      <a href="#sec-videos" data-i18n="secVideos">影片區</a>
     </div>
   </nav>
+  <section id="sec-videos" class="wrap video-section" aria-labelledby="h-videos" hidden>
+    <div class="video-heading">
+      <div>
+        <h2 id="h-videos" class="section-heading" tabindex="-1">影片區</h2>
+        <p id="video-intro" class="zone-desc">掌握 AI 產品運輸新聞與貨運保險知識。</p>
+      </div>
+      <p id="video-count" class="video-count" aria-live="polite"></p>
+    </div>
+    <div id="video-filters" class="chips video-filters" role="group" aria-label="依類別篩選影片">
+      <button type="button" class="chip is-on" data-video-filter="all" aria-pressed="true">全部</button>
+      <button type="button" class="chip" data-video-filter="AI 新聞" aria-pressed="false">AI 新聞</button>
+      <button type="button" class="chip" data-video-filter="保險知識" aria-pressed="false">保險知識</button>
+    </div>
+    <ul id="video-grid" class="video-grid" hidden></ul>
+    <p id="video-status" class="panel video-status" role="status" hidden></p>
+    <button type="button" id="video-retry" class="chip" hidden>重新載入</button>
+    <button type="button" id="video-more" class="show-more video-more" aria-controls="video-grid" hidden>顯示更多影片</button>
+  </section>
+
   <main id="main" class="wrap bento-grid" tabindex="-1" hidden>
     <section class="metrics-section" aria-label="指標" data-i18n-aria="metricsAria">
       <div id="sec-overview" class="bento-anchor overview-bento">
@@ -190,25 +209,6 @@
       <div id="extra-links" class="link-grid"></div>
     </section>
   </main>
-
-  <section id="sec-videos" class="wrap video-section" aria-labelledby="h-videos" hidden>
-    <div class="video-heading">
-      <div>
-        <h2 id="h-videos" class="section-heading" tabindex="-1">影片區</h2>
-        <p id="video-intro" class="zone-desc">掌握 AI 產品運輸新聞與貨運保險知識。</p>
-      </div>
-      <p id="video-count" class="video-count" aria-live="polite"></p>
-    </div>
-    <div id="video-filters" class="chips video-filters" role="group" aria-label="依類別篩選影片">
-      <button type="button" class="chip is-on" data-video-filter="all" aria-pressed="true">全部</button>
-      <button type="button" class="chip" data-video-filter="AI 新聞" aria-pressed="false">AI 新聞</button>
-      <button type="button" class="chip" data-video-filter="保險知識" aria-pressed="false">保險知識</button>
-    </div>
-    <ul id="video-grid" class="video-grid" hidden></ul>
-    <p id="video-status" class="panel video-status" role="status" hidden></p>
-    <button type="button" id="video-retry" class="chip" hidden>重新載入</button>
-    <button type="button" id="video-more" class="show-more video-more" aria-controls="video-grid" hidden>顯示更多影片</button>
-  </section>
 
   <dialog id="video-dialog" class="video-dialog" aria-labelledby="video-dialog-title" aria-describedby="video-dialog-summary">
     <div class="video-window">

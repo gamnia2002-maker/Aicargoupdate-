@@ -413,6 +413,7 @@
     filter = button.dataset.videoFilter;
     visible = pageSize();
     render();
+    $("video-grid").scrollLeft = 0;
   });
   $("video-more").addEventListener("click", () => {
     const firstNew = visible;
