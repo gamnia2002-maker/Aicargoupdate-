@@ -105,13 +105,14 @@ The suite checks both languages for runtime errors, failed local requests, overf
 
 ## 影片區 / Videos
 
-- **Status:** Implemented on `feat/video-section`, awaiting Gary Chen's approval before merging to `main` and deploying.
+- **Status:** Approved by Gary Chen and merged to `main` on 2027-01-01 through [PR #19](https://github.com/gamnia2002-maker/Aicargoupdate-/pull/19), merge commit `15765507aca7ac05c899a7266e70ac12727f8c79`. Verified live on GitHub Pages (https://gamnia2002-maker.github.io/Aicargoupdate-/#sec-videos) and Cloudflare Pages (https://aicargoupdate.pages.dev/#sec-videos), with two videos: 「AI 伺服器假全損真轉售」 and 「損失藏在正常裡」.
 - Located after the existing news sections and before the footer. The sticky navigation includes `影片區` / `Videos`, linking to `#sec-videos`. Six links remain in one row on desktop and mobile.
 - `videos.js` and `videos.css` render `data/videos.json`, a JSON array sorted newest first by `date`. Six videos are shown initially on wider screens and three on screens up to 640px, with a button to show more.
 - Players are created only when a visitor opens a card. Opening does not start playback; the visitor uses the player controls. Closing removes the player and stops playback. Both 16:9 and 9:16 videos play inline.
 - Weekly news updates must leave `data/videos.json` and `media/videos/` unchanged.
 - GitHub Pages and Cloudflare Pages (https://aicargoupdate.pages.dev) both deploy from `main`.
 - Tests: `tests/videos.spec.mjs`.
+- **Release verification:** Before release, the full Playwright suite across all four projects had 272 passed, 8 skipped, 0 failed.
 
 - **Verification:** Across all four Playwright projects, the full run had 262 passed, 8 skipped and 2 failed. Both failures were the 375px English page height limit: the existing page alone measured 15,941px. The height test now preserves the 16,000px limit for existing content and separately limits the video section. The six mobile pagination tests and the video tests passed when rerun after that adjustment.
 
@@ -137,7 +138,7 @@ The suite checks both languages for runtime errors, failed local requests, overf
 }
 ```
 
-1. 自架影片：將 MP4 與封面圖複製到 `media/videos/`。MP4 建議控制在 20 MB 以下，使用 H.264 影像與 AAC 音訊，並啟用 fast start。Cloudflare Pages 單一檔案上限為 25 MB，GitHub Pages 為 100 MB。較大或較長的影片請上傳到 YouTube，設為「不公開」（unlisted），並允許嵌入。
+1. 自架影片：Cloudflare Pages 單一檔案上限為 25 MB，GitHub Pages 為 100 MB。請先用 ffmpeg 壓縮再上傳，MP4 建議控制在 20 MB 以下（`tests/videos.spec.mjs` 會檢查是否小於 20 MB）。使用 H.264 影像與 AAC 音訊，並啟用 fast start。壓縮範例：`ffmpeg -i original.mp4 -c:v libx264 -crf 28 -preset slow -pix_fmt yuv420p -c:a aac -b:a 128k -movflags +faststart media/videos/example.mp4`。壓縮後用 `ls -l` 確認大小，仍過大就提高 CRF 數值或降低位元率。將壓縮後的 MP4 與封面圖放到 `media/videos/`，檔名使用 ASCII 字元。較大或較長的影片請上傳到 YouTube，設為「不公開」（unlisted），並允許嵌入。
 2. 在 `data/videos.json` 中加入上面格式的一筆資料。每個 `id` 都必須唯一。`category` 固定填 `AI 新聞` 或 `保險知識`；`date` 為 `YYYY-MM-DD`；`orientation` 為 `16:9` 或 `9:16`。
 3. `source` 可填自架相對路徑（例如 `media/videos/example.mp4`）、YouTube 嵌入網址（例如 `https://www.youtube.com/embed/VIDEO_ID_11`）或 Vimeo 嵌入網址（例如 `https://player.vimeo.com/video/123456789`）。也支援一般 YouTube 觀看、Shorts、youtu.be 與 Vimeo 分享連結。本機路徑開頭不要加 `/`，檔名請用英文字母、數字、底線或連字號，才能同時在 GitHub Pages 子目錄與 Cloudflare Pages 使用。
 4. 選填欄位 `references` 可列出原始報導，連結會顯示在播放視窗中。格式為 `"references": [{"label": "媒體名稱 (2027-01-01)", "url": "https://example.com/article"}]`，只接受 HTTPS 連結。
