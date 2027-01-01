@@ -71,7 +71,7 @@ for (const lang of ["zh", "en"]) {
       }
     });
 
-    test("mobile navigation fits and exposes all five anchors", async ({ page }) => {
+    test("mobile navigation fits and exposes all six anchors", async ({ page }) => {
       for (const vp of [{ width: 390, height: 844 }, { width: 375, height: 667 }]) {
         await page.setViewportSize(vp);
         await open(page, { lang });
@@ -80,7 +80,7 @@ for (const lang of ["zh", "en"]) {
         expect(await nav.evaluate(node => node.scrollWidth <= node.clientWidth)).toBe(true);
         await nav.evaluate(el => el.scrollIntoView());
         const links = nav.getByRole("link");
-        await expect(links).toHaveCount(5);
+        await expect(links).toHaveCount(6);
         for (const link of await links.all()) {
           await expect(link).toHaveAccessibleName(/\S/);
           await link.scrollIntoViewIfNeeded();

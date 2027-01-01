@@ -128,7 +128,7 @@ for (const lang of ["zh", "en"]) {
       await open(page);
       await page.locator("#sec-incidents").evaluate(el => el.scrollIntoView());
       const links = page.locator("#section-nav .section-nav-links a");
-      await expect(links).toHaveCount(5);
+      await expect(links).toHaveCount(6);
       const rects = await links.evaluateAll(nodes => nodes.map(node => {
         const { left, right, height, top } = node.getBoundingClientRect();
         return { left, right, height, top, fits: node.scrollWidth <= node.clientWidth };
