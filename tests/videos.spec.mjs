@@ -93,6 +93,30 @@ test("video catalog contains complete bilingual entries and supported media", ()
 });
 
 for (const lang of ["zh", "en"]) {
+  test(lang + " published videos show newest first and their reference links", async ({ page }) => {
+    await open(page, lang);
+    const sorted = [...committed].sort((a, b) => b.date.localeCompare(a.date));
+    if (!sorted.length) return;
+    await expect(page.locator(".video-card").first()).toHaveAttribute("data-video-id", sorted[0].id);
+    const withRefs = sorted.slice(0, 3).find(v => Array.isArray(v.references) && v.references.length);
+    if (withRefs) {
+      await page.locator('.video-card[data-video-id="' + withRefs.id + '"]').click();
+      await expect(page.locator("#video-dialog-references")).toBeVisible();
+      await expect(page.locator("#video-dialog-references a")).toHaveText(withRefs.references.map(r => r.label));
+      const hrefs = await page.locator("#video-dialog-references a").evaluateAll(nodes => nodes.map(n => n.getAttribute("href")));
+      expect(hrefs).toEqual(withRefs.references.map(r => new URL(r.url).href));
+      await page.locator("#video-dialog-close").click();
+    }
+    const withoutRefs = sorted.slice(0, 3).find(v => !v.references || !v.references.length);
+    if (withoutRefs) {
+      await page.locator('.video-card[data-video-id="' + withoutRefs.id + '"]').click();
+      await expect(page.locator("#video-dialog-references")).toBeHidden();
+      await page.locator("#video-dialog-close").click();
+    }
+  });
+}
+
+for (const lang of ["zh", "en"]) {
   const en = lang === "en";
 
   test(lang + " video navigation and category filters are bilingual", async ({ page }) => {

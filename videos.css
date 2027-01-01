@@ -376,3 +376,9 @@
 .video-section:focus-visible,
 #h-videos:focus,
 #h-videos:focus-visible { outline: none; }
+
+.video-references { margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--line); font-size: .8125rem; }
+.video-references[hidden] { display: none; }
+.video-references-title { margin: 0 0 2px; color: var(--text); font-weight: 600; }
+.video-references ul { list-style: none; margin: 0; padding: 0; }
+.video-references a { display: flex; align-items: center; min-height: 44px; color: var(--navy); text-decoration: underline; text-underline-offset: 3px; overflow-wrap: anywhere; }

@@ -22,6 +22,7 @@
       retry: "重新載入",
       play: "觀看影片",
       close: "關閉影片",
+      references: "資料來源",
       more: "顯示更多影片",
       duration: "片長",
       playbackError: "這部影片無法播放，請關閉視窗後再試一次。",
@@ -41,6 +42,7 @@
       retry: "Reload",
       play: "Watch video",
       close: "Close video",
+      references: "Sources",
       more: "Show more videos",
       duration: "Duration",
       playbackError: "This video could not be played. Close this window and try again.",
@@ -230,6 +232,23 @@
     $("video-dialog-title").textContent = text(active, "title");
     $("video-dialog-summary").textContent = text(active, "summary");
     $("video-dialog-meta").replaceChildren(el("span", "tag video-category", c[active.category]), dateNode(active));
+    const refs = Array.isArray(active.references) ? active.references.filter((ref) => ref && httpsUrl(ref.url) && typeof ref.label === "string" && ref.label.trim()) : [];
+    const referenceBox = $("video-dialog-references");
+    referenceBox.replaceChildren();
+    referenceBox.hidden = refs.length === 0;
+    if (refs.length) {
+      const list = el("ul");
+      for (const ref of refs) {
+        const li = el("li");
+        const a = el("a", "", ref.label);
+        a.href = httpsUrl(ref.url).href;
+        a.target = "_blank";
+        a.rel = "noopener noreferrer";
+        li.append(a);
+        list.append(li);
+      }
+      referenceBox.append(el("p", "video-references-title", c.references), list);
+    }
     const close = $("video-dialog-close");
     close.setAttribute("aria-label", c.close);
     close.title = c.close;
