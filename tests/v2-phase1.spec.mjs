@@ -6,10 +6,10 @@ const items = readData("items");
 const reports = readData("reports");
 const meta = readData("meta");
 const newest = [...items].sort((a, b) => b.sort.localeCompare(a.sort))[0];
-const sections = ["overview", "trends", "geography", "incidents", "insights", "videos"];
+const sections = ["videos", "overview", "trends", "geography", "incidents", "insights"];
 const copy = {
   zh: {
-    nav: ["概覽", "趨勢", "地理分布", "事故紀錄", "產業洞察", "影片區"],
+    nav: ["影片區", "概覽", "趨勢", "地理分布", "事故紀錄", "產業洞察"],
     count: (n) => `顯示 ${n} / ${items.length} 筆事故`,
     clear: "清除全部篩選",
     totals: ["已收錄事故", "產業報告"],
@@ -17,7 +17,7 @@ const copy = {
     latest: "最新收錄事故",
   },
   en: {
-    nav: ["Overview", "Trends", "Geography", "Incidents", "Insights", "Videos"],
+    nav: ["Videos", "Overview", "Trends", "Geography", "Incidents", "Insights"],
     count: (n) => `Showing ${n} of ${items.length} incidents`,
     clear: "Clear all filters",
     totals: ["Incidents tracked", "Industry reports"],
@@ -56,7 +56,7 @@ for (const [language, label] of Object.entries(copy)) {
       await expect(nav.locator("a[aria-current=true].is-active")).toHaveText(label.nav[0]);
       if (page.viewportSize().width > 768) await expect(nav).toHaveCSS("position", "sticky");
 
-      const trends = links.nth(1);
+      const trends = links.nth(2);
       await trends.click();
       await expect(trends).toHaveAttribute("aria-current", "true");
       await expect(page).toHaveURL(/#sec-trends$/);
@@ -69,7 +69,7 @@ for (const [language, label] of Object.entries(copy)) {
       }
 
       await page.locator("#sec-incidents").evaluate((section) => section.scrollIntoView({ behavior: "instant" }));
-      await expect(nav.locator("a[aria-current=true].is-active")).toHaveText(label.nav[3]);
+      await expect(nav.locator("a[aria-current=true].is-active")).toHaveText(label.nav[4]);
       await page.evaluate(() => window.scrollTo({ top: document.documentElement.scrollHeight, behavior: "instant" }));
       await expect(nav.locator("a[aria-current=true].is-active")).toHaveText(label.nav[5]);
       await page.evaluate(() => window.scrollTo({ top: 0, behavior: "instant" }));
@@ -88,8 +88,8 @@ for (const [language, label] of Object.entries(copy)) {
           expect(width).toBeGreaterThanOrEqual(44);
           expect(height).toBeGreaterThanOrEqual(44);
         }
-        await nav.getByRole("link", { name: label.nav[4], exact: true }).click();
-        await expect(nav.locator("a[aria-current=true].is-active")).toHaveText(label.nav[4]);
+        await nav.getByRole("link", { name: label.nav[5], exact: true }).click();
+        await expect(nav.locator("a[aria-current=true].is-active")).toHaveText(label.nav[5]);
         await expect(page.locator("#h-insights")).toBeInViewport();
         await expectNoOverflow(page);
       });

@@ -296,3 +296,38 @@ test("self hosted video plays inline and stops when the player closes", async ({
   }))).toEqual({ paused: true, src: null });
   await expect(card).toBeFocused();
 });
+
+for (const lang of ["zh", "en"]) {
+  test(lang + " videos appear first and open from the top of the page", async ({ page, request }) => {
+    await open(page, lang);
+    if (!committed.length) return;
+    const order = await page.evaluate(() => {
+      const nav = document.querySelector("#section-nav");
+      const videos = document.querySelector("#sec-videos");
+      const overview = document.querySelector("#sec-overview");
+      return {
+        afterNav: !!(nav.compareDocumentPosition(videos) & Node.DOCUMENT_POSITION_FOLLOWING),
+        beforeOverview: !!(videos.compareDocumentPosition(overview) & Node.DOCUMENT_POSITION_FOLLOWING),
+        firstNav: nav.querySelector("a").getAttribute("href"),
+      };
+    });
+    expect(order).toEqual({ afterNav: true, beforeOverview: true, firstNav: "#sec-videos" });
+    await page.evaluate(() => window.scrollTo({ top: 0, behavior: "instant" }));
+    await expect(page.locator(".video-card").first()).toBeInViewport({ ratio: page.viewportSize().height >= 844 ? 0.95 : 0 });
+    if (page.viewportSize().width <= 640) {
+      const grid = page.locator("#video-grid");
+      await expect(grid).toHaveCSS("overflow-x", "auto");
+      if (committed.length > 1) {
+        await grid.evaluate(el => { el.scrollTo({ left: el.scrollWidth, behavior: "instant" }); });
+        await expect.poll(() => grid.evaluate(el => el.scrollLeft)).toBeGreaterThan(0);
+        await page.locator("#video-filters button").first().click();
+        await expect.poll(() => grid.evaluate(el => el.scrollLeft)).toBe(0);
+      }
+    }
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth)).toBe(true);
+    await page.locator(".video-card").first().click();
+    await expect(page.locator("#video-dialog")).toBeVisible();
+    await page.locator("#video-dialog-close").click();
+    await expect(page.locator("#video-dialog")).toBeHidden();
+  });
+}

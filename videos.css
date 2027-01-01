@@ -382,3 +382,145 @@
 .video-references-title { margin: 0 0 2px; color: var(--text); font-weight: 600; }
 .video-references ul { list-style: none; margin: 0; padding: 0; }
 .video-references a { display: flex; align-items: center; min-height: 44px; color: var(--navy); text-decoration: underline; text-underline-offset: 3px; overflow-wrap: anywhere; }
+
+/* Videos appear directly below the hero and section navigation. */
+.video-section { margin-top: 20px; }
+.video-heading { padding-top: 0; border-top: 0; }
+
+@media (min-width: 641px) {
+  .video-section:not([hidden]) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 12px 20px;
+  }
+  .video-section > * { grid-column: 1 / -1; min-width: 0; }
+  .video-section > .video-heading { grid-column: 1; }
+  .video-section > .video-filters { grid-column: 2; margin-top: 0; }
+  .video-heading { justify-content: flex-start; align-items: baseline; flex-wrap: wrap; }
+  .video-grid,
+  .video-grid.is-single {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    margin-top: 0;
+  }
+  .video-card,
+  .video-grid.is-single .video-card,
+  .video-grid.is-single .video-card[data-orientation="9:16"] {
+    display: grid;
+    grid-template-columns: 132px minmax(0, 1fr);
+    background: var(--card);
+  }
+  .video-card[data-orientation="16:9"] { grid-template-columns: minmax(0, 42%) minmax(0, 1fr); }
+  .video-poster,
+  .video-grid.is-single .video-card .video-poster,
+  .video-grid.is-single .video-card[data-orientation="9:16"] .video-poster {
+    aspect-ratio: auto;
+    min-height: 224px;
+    align-self: stretch;
+  }
+  .video-poster img { object-fit: contain; }
+  .video-grid.is-single .video-card[data-orientation="9:16"] .video-play {
+    top: 50%;
+    left: 50%;
+    bottom: auto;
+    transform: translate(-50%, -50%);
+  }
+  .video-card-body,
+  .video-grid.is-single .video-card-body {
+    justify-content: center;
+    padding: 14px 18px;
+    gap: 6px;
+  }
+  .video-card-title,
+  .video-grid.is-single .video-card-title { font-size: 1.125rem; }
+  .video-summary,
+  .video-grid.is-single .video-summary {
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    font-size: .875rem;
+    line-height: 1.55;
+  }
+  .video-action,
+  .video-grid.is-single .video-action {
+    margin-top: 2px;
+    padding-top: 2px;
+    width: auto;
+  }
+}
+
+@media (min-width: 641px) and (max-width: 899px) {
+  .video-section:not([hidden]) { grid-template-columns: minmax(0, 1fr); }
+  .video-section > .video-filters { grid-column: 1; }
+  .video-grid,
+  .video-grid.is-single { grid-template-columns: minmax(0, 1fr); }
+}
+
+@media (max-width: 640px) {
+  .video-section { margin-top: 12px; }
+  .video-heading { padding-top: 0; }
+  .video-heading h2 { font-size: 1.25rem; line-height: 1.3; }
+  .video-heading .zone-desc {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+  }
+  .video-filters { margin-top: 6px; gap: 6px; }
+  .video-filters .chip { padding-inline: 10px; }
+
+  .video-grid:not([hidden]) {
+    display: flex;
+    align-items: stretch;
+    gap: 12px;
+    margin: 6px calc(-1 * var(--gutter)) 0;
+    padding: 4px var(--gutter) 4px;
+    overflow-x: auto;
+    overflow-y: hidden;
+    scroll-snap-type: x mandatory;
+    scroll-padding-inline: var(--gutter);
+    overscroll-behavior-x: contain;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+  }
+  .video-grid::-webkit-scrollbar { display: none; }
+  .video-item {
+    flex: 0 0 calc(100% - 28px);
+    scroll-snap-align: start;
+  }
+  .video-item:only-child { flex-basis: 100%; }
+  .video-card,
+  .video-card[data-orientation="9:16"],
+  .video-grid.is-single .video-card[data-orientation="9:16"] {
+    display: grid;
+    grid-template-columns: 96px minmax(0, 1fr);
+  }
+  .video-poster,
+  .video-card[data-orientation="9:16"] .video-poster,
+  .video-grid.is-single .video-card[data-orientation="9:16"] .video-poster {
+    aspect-ratio: auto;
+    min-height: 164px;
+  }
+  .video-poster img { object-fit: contain; }
+  .video-duration,
+  .video-card[data-orientation="9:16"] .video-duration { right: 4px; bottom: 4px; padding-inline: 5px; }
+  .video-card:focus-visible { outline-offset: -4px; outline-color: var(--brand-amber-text); }
+  .video-card-body { padding: 10px 12px; gap: 4px; justify-content: center; }
+  .video-meta { font-size: .75rem; gap: 2px 8px; }
+  .video-card-title { font-size: 1rem; line-height: 1.35; }
+  .video-summary {
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    font-size: .8125rem;
+    line-height: 1.45;
+  }
+  .video-action { padding-top: 0; font-size: .8125rem; line-height: 1.4; }
+}
